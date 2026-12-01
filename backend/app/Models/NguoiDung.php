@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\FallbackEncrypted;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
@@ -21,6 +22,14 @@ class NguoiDung extends Authenticatable
     protected $hidden = [
         'Mat_khau_ma_hoa',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'So_dien_thoai' => FallbackEncrypted::class,
+            'Totp_secret' => FallbackEncrypted::class,
+        ];
+    }
 
     public function getAuthPassword(): string
     {

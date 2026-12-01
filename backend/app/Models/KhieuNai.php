@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\FallbackEncrypted;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -16,6 +17,14 @@ class KhieuNai extends Model
 
     // Cho phép ghi hàng loạt dữ liệu khiếu nại.
     protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'Ly_do' => FallbackEncrypted::class,
+            'Mo_ta_chi_tiet' => FallbackEncrypted::class,
+        ];
+    }
 
     public function donHang(): BelongsTo
     {

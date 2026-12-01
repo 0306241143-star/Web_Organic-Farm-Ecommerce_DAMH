@@ -25,7 +25,7 @@ class ClaimController extends Controller
 {
     use ApiResponse;
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, R2StorageService $storage): JsonResponse
     {
         // Cho phép phân trang và giới hạn kích thước trang để tránh truy vấn quá lớn.
         $validated = $request->validate([
@@ -42,11 +42,11 @@ class ClaimController extends Controller
         return $this->paginatedResponse(
             $claims,
             'Lấy danh sách khiếu nại thành công.',
-            $claims->getCollection()->map(fn (KhieuNai $claim) => $this->formatClaim($claim))->all()
+            $claims->getCollection()->map(fn (KhieuNai $claim) => $this->formatClaim($claim, $storage))->all()
         );
     }
 
-    public function show(Request $request, int $claimId): JsonResponse
+    public function show(Request $request, int $claimId, R2StorageService $storage): JsonResponse
     {
         // Khóa truy vấn theo chủ sở hữu đơn khiếu nại để ngăn truy cập chéo.
         $claim = KhieuNai::query()
@@ -57,7 +57,7 @@ class ClaimController extends Controller
 
         return $this->successResponse(
             'Lấy chi tiết khiếu nại thành công.',
-            $this->formatClaim($claim)
+            $this->formatClaim($claim, $storage)
         );
     }
 
@@ -149,12 +149,12 @@ class ClaimController extends Controller
 
         return $this->successResponse(
             'Gửi yêu cầu khiếu nại thành công.',
-            $this->formatClaim($claim),
+            $this->formatClaim($claim, $storage),
             status: 201
         );
     }
 
-    private function formatClaim(KhieuNai $claim): array
+    private function formatClaim(KhieuNai $claim, R2StorageService $storage): array
     {
         return [
             'claim_id' => (int) $claim->Ma_khieu_nai,
@@ -169,7 +169,7 @@ class ClaimController extends Controller
             'evidence' => $claim->tepBangChungs->map(fn (TepBangChung $evidence) => [
                 'id' => (int) $evidence->Ma_tep,
                 'type' => $evidence->Loai_tep,
-                'url' => $evidence->Duong_dan,
+                'url' => $storage->temporaryUrl($evidence->Duong_dan),
             ])->all(),
             'refund' => $claim->hoanTien ? [
                 'amount' => (float) $claim->hoanTien->So_tien,

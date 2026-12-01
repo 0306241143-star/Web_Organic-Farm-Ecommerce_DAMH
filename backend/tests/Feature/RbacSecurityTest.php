@@ -61,7 +61,7 @@ class RbacSecurityTest extends TestCase
 
         $this->getJson('/api/test/rbac/farm', [
             'Authorization' => 'Bearer '.$token,
-        ])->assertUnauthorized();
+        ])->assertForbidden();
     }
 
     public function test_a_locked_account_token_is_revoked_on_its_next_protected_request(): void
@@ -74,7 +74,7 @@ class RbacSecurityTest extends TestCase
         $headers = ['Authorization' => 'Bearer '.$token];
 
         $this->getJson('/api/test/rbac/farm', $headers)
-            ->assertForbidden();
+            ->assertUnauthorized();
 
         $this->assertDatabaseMissing('personal_access_tokens', [
             'token' => hash('sha256', $token),

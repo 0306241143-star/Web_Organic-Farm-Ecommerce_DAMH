@@ -10,7 +10,7 @@ use App\Http\Controllers\Api\Customer\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 // Mọi endpoint bên dưới yêu cầu token Sanctum hợp lệ và vai trò khách hàng.
-Route::middleware(['auth:sanctum', 'role:customer'])->prefix('customer')->group(function () {
+Route::middleware(['auth:sanctum', 'role:customer', 'throttle:60,1'])->prefix('customer')->group(function () {
     // Giỏ hàng được xác định từ người dùng của token, không nhận user_id từ client.
     Route::get('/cart', [CartController::class, 'index']);
     Route::post('/cart/items', [CartController::class, 'store']);

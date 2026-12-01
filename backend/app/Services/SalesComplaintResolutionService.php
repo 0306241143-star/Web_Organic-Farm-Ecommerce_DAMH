@@ -10,10 +10,14 @@ use App\Models\PhanBoLoHang;
 use App\Models\ThanhToan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Services\RewardPointService;
 
 class SalesComplaintResolutionService
 {
-    public function __construct(private FefoStockService $stock) {}
+    public function __construct(
+        private FefoStockService $stock,
+        private RewardPointService $rewards
+    ) {}
 
     public function receive(int $claimId, int $staffId): KhieuNai
     {
@@ -74,6 +78,7 @@ class SalesComplaintResolutionService
 
             if ($data['phuong_an_xu_ly'] === 'hoan_tien') {
                 $this->createRefund($claim, $order, (float) $data['so_tien_hoan']);
+                $this->rewards->reverseEarned($order);
                 $claim->update(array_merge($resolution, [
                     'Hinh_thuc_xu_ly' => 'Hoan_tien',
                 ]));

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\NguoiDung;
+use App\Models\TepBangChung;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
@@ -97,7 +98,7 @@ class CustomerClaimsTest extends TestCase
             'Ma_khieu_nai' => $response->json('data.claim_id'),
         ]);
 
-        $file = DB::table('Tep_bang_chung')->where('Ma_khieu_nai', $response->json('data.claim_id'))->first();
+        $file = TepBangChung::query()->where('Ma_khieu_nai', $response->json('data.claim_id'))->first();
         $this->assertNotNull($file);
         $this->assertStringStartsWith('https://cdn.example.test/complaints/', $file->Duong_dan);
         Storage::disk('r2')->assertExists(str_replace('https://cdn.example.test/', '', $file->Duong_dan));

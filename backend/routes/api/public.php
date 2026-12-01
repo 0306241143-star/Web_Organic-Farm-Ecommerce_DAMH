@@ -7,6 +7,8 @@ use App\Http\Controllers\Api\Public\QrTraceController;
 use App\Http\Controllers\Api\Public\StorefrontController;
 use Illuminate\Support\Facades\Route;
 
+Route::middleware('throttle:120,1')->group(function () {
+
 // Dữ liệu rút gọn cho trang storefront: danh mục, sản phẩm, Flash Sale và gói định kỳ.
 Route::get('/storefront/categories', [StorefrontController::class, 'categories']);
 Route::get('/storefront/products', [StorefrontController::class, 'products']);
@@ -22,3 +24,4 @@ Route::get('/trace/{code}', [QrTraceController::class, 'show'])->where('code', '
 
 // Nội dung giới thiệu thương hiệu và hồ sơ nông trại công khai.
 Route::get('/brand-story', [BrandStoryController::class, 'show']);
+});

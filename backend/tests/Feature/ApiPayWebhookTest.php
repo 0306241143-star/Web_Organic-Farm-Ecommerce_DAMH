@@ -116,7 +116,7 @@ class ApiPayWebhookTest extends TestCase
         $this->assertSame(1, DB::table('thanh_toan')
             ->where('Ma_giao_dich_apipay', 'successful-transaction-1')
             ->count());
-        $this->assertSame(1, DB::table('diem_tich_luy')
+        $this->assertSame(0, DB::table('diem_tich_luy')
             ->where('Ma_don_hang', $order['id'])
             ->where('Loai_giao_dich', 'Tich_diem')
             ->count());

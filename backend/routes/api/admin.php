@@ -10,7 +10,7 @@ use App\Http\Controllers\Api\Admin\FarmProfileController;
 use Illuminate\Support\Facades\Route;
 
 // Tất cả route trong nhóm cần token Sanctum và vai trò quản trị viên.
-Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function () {
+Route::middleware(['auth:sanctum', 'role:admin', 'throttle:60,1'])->prefix('admin')->group(function () {
     // Báo cáo tổng quan và quản lý tài khoản/trạng thái người dùng.
     Route::get('/reports/dashboard', [ReportController::class, 'dashboard']);
     Route::get('/users', [UserRoleController::class, 'index']);

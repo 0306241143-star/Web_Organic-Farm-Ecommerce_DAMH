@@ -11,6 +11,7 @@ use App\Models\DonHang;
 use App\Models\KhieuNai;
 use App\Models\TepBangChung;
 use App\Services\SalesComplaintResolutionService;
+use App\Services\R2StorageService;
 use App\Traits\ApiResponse;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -19,6 +20,8 @@ use Illuminate\Http\Request;
 class ClaimResolveController extends Controller
 {
     use ApiResponse;
+
+    public function __construct(private R2StorageService $storage) {}
 
     public function index(Request $request): JsonResponse
     {
@@ -244,7 +247,7 @@ class ClaimResolveController extends Controller
                 fn(TepBangChung $evidence): array => [
                     'id' => (int) $evidence->Ma_tep,
                     'type' => $this->mediaType($evidence),
-                    'url' => $evidence->Duong_dan,
+                    'url' => $this->storage->temporaryUrl($evidence->Duong_dan),
                 ]
             )->all(),
         ];

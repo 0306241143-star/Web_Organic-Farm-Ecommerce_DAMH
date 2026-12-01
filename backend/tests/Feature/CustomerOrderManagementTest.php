@@ -38,6 +38,43 @@ class CustomerOrderManagementTest extends TestCase
             ->assertNotFound();
     }
 
+    public function test_sensitive_customer_fields_are_encrypted_and_decrypted_by_the_model(): void
+    {
+        $customer = NguoiDung::query()->findOrFail(5);
+        $customer->So_dien_thoai = '0912345678';
+        $customer->save();
+
+        $rawPhone = (string) DB::table('nguoi_dung')
+            ->where('Ma_nguoi_dung', 5)
+            ->value('So_dien_thoai');
+
+        $this->assertNotSame('0912345678', $rawPhone);
+        $this->assertSame('0912345678', $customer->fresh()->So_dien_thoai);
+    }
+
+    public function test_customer_cannot_update_or_delete_another_customers_address(): void
+    {
+        $customer = NguoiDung::query()->findOrFail(6);
+        $ownedAddressId = (int) DB::table('dia_chi_giao_hang')
+            ->where('Ma_nguoi_dung', 5)
+            ->value('Ma_dia_chi');
+
+        $this->actingAs($customer, 'sanctum')
+            ->putJson("/api/customer/addresses/{$ownedAddressId}", [
+                'recipient_name' => 'Tên trái phép',
+                'phone' => '0900000000',
+                'detail_address' => 'Địa chỉ trái phép',
+                'ward' => 'Phường 1',
+                'province' => 'Thành phố Hồ Chí Minh',
+                'is_default' => false,
+            ])
+            ->assertNotFound();
+
+        $this->actingAs($customer, 'sanctum')
+            ->deleteJson("/api/customer/addresses/{$ownedAddressId}")
+            ->assertNotFound();
+    }
+
     public function test_customer_can_pause_and_resume_owned_subscription_and_its_schedule(): void
     {
         DB::table('dang_ky_goi')->where('Ma_dang_ky', 1)->update([

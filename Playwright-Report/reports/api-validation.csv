@@ -1,0 +1,8 @@
+"API ping","200","true","PASS","Kết nối Laravel API thành công."
+"Public products","200","true","PASS","Lấy danh sách sản phẩm nông sản thành công."
+"Public categories","200","true","PASS","Lấy danh sách danh mục nông sản thành công."
+"Public brand story","200","true","PASS","Lấy thông tin nông trại và thương hiệu thành công."
+"Product detail API","200","true","PASS","Lấy chi tiết sản phẩm nông sản thành công."
+"Trace API using live product QR","200","true","PASS","Lấy thông tin truy xuất nguồn gốc thành công."
+"API active product total vs database","16","16","PASS"
+"Sample product name/status vs database","PASS"

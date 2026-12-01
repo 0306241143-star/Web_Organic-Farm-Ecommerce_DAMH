@@ -37,6 +37,9 @@ class NewPasswordController extends Controller
                 $user->forceFill([
                     'Mat_khau_ma_hoa' => Hash::make($request->string('password')),
                 ])->save();
+                if (method_exists($user, 'tokens')) {
+                    $user->tokens()->delete();
+                }
 
                 event(new PasswordReset($user));
             }

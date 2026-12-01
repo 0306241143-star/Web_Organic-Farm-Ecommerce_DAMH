@@ -10,6 +10,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DonHang;
 use App\Models\GiaoHang;
 use App\Traits\ApiResponse;
+use App\Services\RewardPointService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +19,8 @@ use Illuminate\Validation\ValidationException;
 class DeliveryController extends Controller
 {
     use ApiResponse;
+
+    public function __construct(private RewardPointService $rewards) {}
 
     public function dispatch(int $orderId, Request $request): JsonResponse
     {
@@ -92,6 +95,7 @@ class DeliveryController extends Controller
                 $order->update(['Trang_thai' => 'Dang_giao']);
             } elseif ($newStatus === 'Giao_thanh_cong') {
                 $order->update(['Trang_thai' => 'Hoan_thanh']);
+                $this->rewards->recordEarned($order);
             }
 
             return $delivery;

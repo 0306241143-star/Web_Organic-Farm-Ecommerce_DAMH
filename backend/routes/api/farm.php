@@ -10,7 +10,7 @@ use App\Http\Controllers\Api\FarmStaff\SeasonController;
 use Illuminate\Support\Facades\Route;
 
 // Chỉ nhân viên nông trại có token Sanctum mới được dùng các endpoint này.
-Route::middleware(['auth:sanctum', 'role:farm_staff'])->prefix('farm')->group(function () {
+Route::middleware(['auth:sanctum', 'role:farm_staff', 'throttle:60,1'])->prefix('farm')->group(function () {
     // Quản lý mùa vụ, lô canh tác và danh sách sản phẩm có thể trồng.
     Route::get('/seasons', [SeasonController::class, 'index']);
     Route::post('/seasons', [SeasonController::class, 'store']);

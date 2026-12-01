@@ -72,6 +72,36 @@ class RewardPointService
     }
 
     /**
+     * Cộng điểm một lần khi thanh toán thành công; replay webhook không cộng thêm.
+     */
+    public function recordEarned(DonHang $order): int
+    {
+        $alreadyEarned = DiemTichLuy::query()
+            ->where('Ma_don_hang', $order->Ma_don_hang)
+            ->where('Loai_giao_dich', 'Tich_diem')
+            ->exists();
+
+        if ($alreadyEarned) {
+            return 0;
+        }
+
+        $points = (int) floor((float) $order->Tong_tien / $this->conversionRate());
+        if ($points <= 0) {
+            return 0;
+        }
+
+        DiemTichLuy::query()->create([
+            'Ma_nguoi_dung' => $order->Ma_nguoi_dung,
+            'Ma_don_hang' => $order->Ma_don_hang,
+            'Loai_giao_dich' => 'Tich_diem',
+            'So_diem' => $points,
+            'Mo_ta' => "Tích {$points} điểm từ đơn hàng #{$order->Ma_don_hang}",
+        ]);
+
+        return $points;
+    }
+
+    /**
      * Return spent points once when an order is cancelled or expires.
      */
     public function refundOrderPoints(DonHang $order): int
@@ -97,6 +127,39 @@ class RewardPointService
             'Loai_giao_dich' => 'Hoan_diem',
             'So_diem' => $points,
             'Mo_ta' => "Hoàn {$points} điểm do đơn hàng #{$order->Ma_don_hang} bị hủy",
+        ]);
+
+        return $points;
+    }
+
+    public function reverseEarned(DonHang $order): int
+    {
+        $earned = DiemTichLuy::query()
+            ->where('Ma_don_hang', $order->Ma_don_hang)
+            ->where('Loai_giao_dich', 'Tich_diem')
+            ->lockForUpdate()
+            ->first();
+
+        if (! $earned) {
+            return 0;
+        }
+
+        $alreadyReversed = DiemTichLuy::query()
+            ->where('Ma_don_hang', $order->Ma_don_hang)
+            ->where('Loai_giao_dich', 'Thu_diem')
+            ->exists();
+
+        if ($alreadyReversed) {
+            return 0;
+        }
+
+        $points = (int) $earned->So_diem;
+        DiemTichLuy::query()->create([
+            'Ma_nguoi_dung' => $order->Ma_nguoi_dung,
+            'Ma_don_hang' => $order->Ma_don_hang,
+            'Loai_giao_dich' => 'Thu_diem',
+            'So_diem' => -$points,
+            'Mo_ta' => "Thu hồi {$points} điểm do đơn hàng #{$order->Ma_don_hang} được hoàn tiền",
         ]);
 
         return $points;

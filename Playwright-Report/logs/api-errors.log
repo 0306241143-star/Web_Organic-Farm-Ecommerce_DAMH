@@ -1,0 +1,5 @@
+No API JSON endpoint failures recorded. Asset HTTP failures:
+public/brand-story: HTTP 404 http://127.0.0.1:8000/uploads/farms/cuchi_nhamang_01.jpg
+public/brand-story: HTTP 404 http://127.0.0.1:8000/uploads/farms/cuchi_soche_02.jpg
+public/brand-story: HTTP 404 http://127.0.0.1:8000/uploads/farms/cuchi_vuon_03.jpg
+public/qr-trace-result: HTTP 404 http://127.0.0.1:8000/uploads/products/khoai_lang_mat.jpg
