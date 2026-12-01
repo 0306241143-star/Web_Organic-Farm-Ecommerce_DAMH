@@ -1,474 +1,178 @@
-# XanhFarm — Website thương mại điện tử nông sản sạch
+# XanhFarm - Hệ thống thương mại điện tử nông sản sạch
 
-XanhFarm là ứng dụng web kết nối nông trại với người tiêu dùng. Hệ thống hỗ trợ bán nông sản, quản lý quy trình canh tác và kho theo lô, truy xuất nguồn gốc bằng QR, đồng thời cung cấp các công cụ vận hành cho nhân viên và quản trị viên.
+XanhFarm là ứng dụng web thương mại điện tử cho nông sản sạch, gồm frontend React và REST API Laravel. Hệ thống kết nối khách hàng, nhân viên nông trại, nhân viên bán hàng và quản trị viên trong một quy trình quản lý mua bán, canh tác, tồn kho và truy xuất nguồn gốc.
 
-## Chức năng
+## Mục lục
 
-| Khu vực | Chức năng chính |
-| --- | --- |
-| Khách vãng lai | Xem trang chủ, danh mục và chi tiết sản phẩm; tìm kiếm, lọc sản phẩm; xem câu chuyện nông trại; tra cứu nguồn gốc bằng mã QR. |
-| Khách hàng | Quản lý giỏ hàng và địa chỉ; đặt hàng; đăng ký gói định kỳ; theo dõi đơn hàng, điểm thưởng và gửi khiếu nại kèm bằng chứng trong vòng 24 giờ từ khi giao hàng thành công. |
-| Nhân viên nông trại | Quản lý mùa vụ, lô canh tác, nhật ký, lô thu hoạch, chứng nhận và hồ sơ kiểm định; ghi nhận hao hụt và truy xuất lô. |
-| Nhân viên bán hàng (Sales) | Xử lý đơn hàng, điều phối giao hàng, quản lý tồn kho theo FEFO, chương trình Flash Sale, khiếu nại khách hàng và xử lý cảnh báo thiếu hàng cho đơn định kỳ. |
-| Quản trị viên (Admin) | Quản lý sản phẩm, danh mục, gói định kỳ, tài khoản và phân quyền; cấu hình hệ thống; xem báo cáo doanh thu, đơn hàng, hao hụt và khách mua lại. |
+- [Chức năng chính](#chức-năng-chính)
+- [Vai trò người dùng](#vai-trò-người-dùng)
+- [Công nghệ sử dụng](#công-nghệ-sử-dụng)
+- [Cấu trúc thư mục](#cấu-trúc-thư-mục)
+- [Yêu cầu môi trường](#yêu-cầu-môi-trường)
+- [Cài đặt và chạy dự án](#cài-đặt-và-chạy-dự-án)
+- [Cấu hình cơ sở dữ liệu](#cấu-hình-cơ-sở-dữ-liệu)
+- [Tài khoản dữ liệu mẫu](#tài-khoản-dữ-liệu-mẫu)
+- [Tích hợp bên thứ ba](#tích-hợp-bên-thứ-ba)
+- [Kiểm thử và build](#kiểm-thử-và-build)
+- [Các lệnh hữu ích](#các-lệnh-hữu-ích)
+- [Threat modeling và bảo mật](#threat-modeling-và-bảo-mật)
+- [Tài liệu và minh chứng](#tài-liệu-và-minh-chứng)
+- [Thành viên thực hiện](#thành-viên-thực-hiện)
 
-Giao diện React được thiết kế responsive theo hướng mobile-first. API Laravel kiểm soát truy cập bằng Sanctum và RBAC; các API được tổ chức theo nhóm vai trò.
+## Chức năng chính
 
-## Công nghệ
+### Khách vãng lai
 
-- **Frontend:** React 19, Vite 8, Tailwind CSS 4, React Router, Axios.
-- **Backend:** PHP 8.2+, Laravel 12, Laravel Sanctum.
-- **Cơ sở dữ liệu:** MySQL 8+ được khuyến nghị; SQLite có thể dùng cho môi trường phát triển và kiểm thử.
-- **Tích hợp tùy chọn:** ApiPay cho thanh toán, Goong Maps cho tính khoảng cách, Cloudflare R2 cho lưu trữ media.
+- Xem trang chủ, danh mục và danh sách sản phẩm.
+- Tìm kiếm, lọc và xem chi tiết nông sản.
+- Xem câu chuyện thương hiệu và nông trại.
+- Tra cứu nguồn gốc theo mã QR.
 
-## Cấu trúc dự án
+### Khách hàng
+
+- Đăng ký, đăng nhập, đăng xuất và khôi phục mật khẩu.
+- Quản lý thông tin cá nhân, địa chỉ giao hàng và giỏ hàng.
+- Báo giá, đặt hàng và thanh toán COD hoặc ApiPay.
+- Theo dõi trạng thái và hủy đơn hàng khi được phép.
+- Đăng ký, tạm dừng, tiếp tục hoặc hủy gói nông sản định kỳ.
+- Xem lịch sử điểm thưởng.
+- Gửi khiếu nại kèm bằng chứng trong 24 giờ kể từ khi giao hàng thành công.
+
+### Nhân viên nông trại
+
+- Quản lý mùa vụ và lô đất canh tác.
+- Ghi nhật ký canh tác.
+- Quản lý lô thu hoạch.
+- Ghi nhận hao hụt.
+- Quản lý chứng nhận, hồ sơ kiểm định và mã truy xuất QR.
+
+### Nhân viên bán hàng
+
+- Xử lý đơn hàng và điều phối giao hàng.
+- Cập nhật trạng thái thanh toán và giao hàng.
+- Quản lý tồn kho theo nguyên tắc FEFO.
+- Quản lý Flash Sale.
+- Xử lý khiếu nại khách hàng.
+- Kiểm tra tồn kho và cảnh báo thiếu hàng cho đơn định kỳ.
+
+### Quản trị viên
+
+- Quản lý tài khoản, vai trò và phân quyền.
+- Quản lý danh mục và sản phẩm.
+- Quản lý gói nông sản định kỳ.
+- Cấu hình phí vận chuyển, điểm thưởng và hồ sơ nông trại.
+- Xem báo cáo doanh thu, đơn hàng, hao hụt và khách mua lại.
+
+## Vai trò người dùng
+
+| Vai trò hiển thị | Vai trò trong hệ thống | Quyền truy cập chính |
+| --- | --- | --- |
+| Quản trị viên | `admin` | Quản lý tài khoản, danh mục, sản phẩm, cấu hình và báo cáo |
+| Nhân viên bán hàng | `sales` | Đơn hàng, giao hàng, kho FEFO, Flash Sale và khiếu nại |
+| Nhân viên nông trại | `farm_staff` | Mùa vụ, nhật ký, lô thu hoạch, chứng nhận và truy xuất |
+| Khách hàng | `customer` | Giỏ hàng, mua hàng, gói định kỳ, điểm thưởng và khiếu nại |
+
+Backend sử dụng Laravel Sanctum để xác thực phiên làm việc và middleware RBAC để kiểm tra vai trò cùng quyền truy cập.
+
+## Công nghệ sử dụng
+
+### Frontend
+
+- React 19
+- Vite 8
+- React Router 7
+- Tailwind CSS 4
+- Axios
+- Lucide React
+- Oxlint
+
+### Backend
+
+- PHP 8.2 trở lên
+- Laravel 12
+- Laravel Sanctum
+- Spatie Laravel Permission
+- Spatie Media Library
+- Laravel Query Builder
+- Laravel DOMPDF
+- Simple QRCode
+- Maatwebsite Excel
+- PHPUnit
+
+### Cơ sở dữ liệu
+
+- SQLite cho phát triển và kiểm thử.
+- MySQL 8+ cho môi trường triển khai.
+
+## Cấu trúc thư mục
 
 ```text
 .
-├── backend/                                         # Backend Laravel, REST API và nghiệp vụ hệ thống
+├── backend/
 │   ├── app/
-│   │   ├── Console/Commands/
-│   │   │   ├── ExpirePendingRetailOrders.php        # Hủy đơn bán lẻ chờ thanh toán quá hạn
-│   │   │   ├── GenerateRecurringOrders.php          # Sinh đơn hàng đến kỳ từ gói định kỳ
-│   │   │   └── SyncBatchExpiryStatuses.php          # Đồng bộ trạng thái lô theo hạn sử dụng
+│   │   ├── Console/Commands/       # Lệnh tự động cho đơn hàng và trạng thái kho
 │   │   ├── Http/
-│   │   │   ├── Controllers/
-│   │   │   │   ├── Api/
-│   │   │   │   │   ├── Admin/
-│   │   │   │   │   │   ├── CategoryController.php   # Quản trị danh mục sản phẩm
-│   │   │   │   │   │   ├── FarmProfileController.php # Quản lý hồ sơ và hình ảnh nông trại
-│   │   │   │   │   │   ├── ProductController.php    # Quản trị sản phẩm và giá bán
-│   │   │   │   │   │   ├── ReportController.php     # Tổng hợp số liệu báo cáo quản trị
-│   │   │   │   │   │   ├── SubscriptionPackageController.php # Quản lý gói nông sản định kỳ
-│   │   │   │   │   │   ├── SystemSettingController.php # Đọc và cập nhật cấu hình vận hành
-│   │   │   │   │   │   └── UserRoleController.php   # Quản lý tài khoản, vai trò và quyền
-│   │   │   │   │   ├── Customer/
-│   │   │   │   │   │   ├── CartController.php       # Quản lý giỏ hàng khách hàng
-│   │   │   │   │   │   ├── CheckoutController.php   # Báo giá và khởi tạo thanh toán
-│   │   │   │   │   │   ├── ClaimController.php      # Gửi và theo dõi khiếu nại
-│   │   │   │   │   │   ├── OrderController.php      # Lịch sử và trạng thái đơn hàng
-│   │   │   │   │   │   ├── RetailOrderController.php # Đặt mua lẻ và xử lý đơn bán lẻ
-│   │   │   │   │   │   ├── RewardPointController.php # Ví điểm thưởng và lịch sử điểm
-│   │   │   │   │   │   └── SubscriptionController.php # Đăng ký và quản lý gói định kỳ
-│   │   │   │   │   ├── FarmStaff/
-│   │   │   │   │   │   ├── BatchController.php      # Quản lý lô thu hoạch
-│   │   │   │   │   │   ├── BatchQrController.php    # Tạo và cung cấp dữ liệu mã QR lô hàng
-│   │   │   │   │   │   ├── CertificateController.php # Quản lý chứng nhận và hồ sơ kiểm định
-│   │   │   │   │   │   ├── CultivationPlotController.php # Quản lý lô đất canh tác
-│   │   │   │   │   │   ├── FarmInfoController.php   # Cập nhật thông tin nông trại
-│   │   │   │   │   │   ├── FarmingLogController.php # Quản lý nhật ký canh tác
-│   │   │   │   │   │   └── SeasonController.php     # Quản lý mùa vụ
-│   │   │   │   │   ├── Public/
-│   │   │   │   │   │   ├── BrandStoryController.php # Nội dung thương hiệu và nông trại
-│   │   │   │   │   │   ├── CategoryController.php   # Danh mục hiển thị công khai
-│   │   │   │   │   │   ├── ProductController.php    # Danh sách, tìm kiếm và chi tiết sản phẩm
-│   │   │   │   │   │   ├── QrTraceController.php    # Tra cứu nguồn gốc lô qua mã QR
-│   │   │   │   │   │   └── StorefrontController.php # Dữ liệu tổng hợp cho trang cửa hàng
-│   │   │   │   │   ├── Sales/
-│   │   │   │   │   │   ├── ClaimResolveController.php # Xử lý khiếu nại, hoàn tiền hoặc giao bù
-│   │   │   │   │   │   ├── DeliveryController.php   # Điều phối và cập nhật giao hàng
-│   │   │   │   │   │   ├── FlashSaleController.php  # Quản lý chương trình Flash Sale
-│   │   │   │   │   │   ├── InventoryFefoController.php # Tồn kho FEFO và ghi nhận hao hụt
-│   │   │   │   │   │   └── OrderProcessController.php # Xác nhận và xử lý đơn hàng bán
-│   │   │   │   │   └── Webhook/
-│   │   │   │   │       └── ApiPayWebhookController.php # Xác minh webhook và cập nhật thanh toán
-│   │   │   │   ├── Auth/
-│   │   │   │   │   ├── AuthenticatedSessionController.php # Đăng nhập và đăng xuất
-│   │   │   │   │   ├── EmailVerificationNotificationController.php # Gửi lại email xác minh
-│   │   │   │   │   ├── NewPasswordController.php    # Đặt mật khẩu mới sau khi khôi phục
-│   │   │   │   │   ├── PasswordResetLinkController.php # Gửi liên kết đặt lại mật khẩu
-│   │   │   │   │   ├── RegisteredUserController.php # Đăng ký tài khoản khách hàng
-│   │   │   │   │   └── VerifyEmailController.php    # Xác minh địa chỉ email
-│   │   │   │   └── Controller.php                   # Lớp cơ sở cho các controller
-│   │   │   ├── Middleware/
-│   │   │   │   ├── CheckPermission.php               # Kiểm tra quyền thao tác
-│   │   │   │   ├── CheckRole.php                     # Kiểm tra vai trò người dùng
-│   │   │   │   ├── CheckRoleOrPermission.php         # Kiểm tra vai trò hoặc quyền
-│   │   │   │   └── EnsureEmailIsVerified.php         # Yêu cầu tài khoản xác minh email
-│   │   │   └── Requests/
-│   │   │       ├── Auth/
-│   │   │       │   └── LoginRequest.php              # Kiểm tra dữ liệu đăng nhập
-│   │   │       ├── Customer/
-│   │   │       │   ├── StoreClaimRequest.php         # Kiểm tra yêu cầu gửi khiếu nại
-│   │   │       │   ├── StoreOrderRequest.php         # Kiểm tra dữ liệu tạo đơn hàng
-│   │   │       │   └── StoreSubscriptionRequest.php  # Kiểm tra đăng ký gói định kỳ
-│   │   │       ├── FarmStaff/
-│   │   │       │   ├── RecordWastageRequest.php      # Kiểm tra phiếu hao hụt nông trại
-│   │   │       │   ├── StoreBatchRequest.php         # Kiểm tra dữ liệu tạo lô thu hoạch
-│   │   │       │   ├── StoreFarmingLogRequest.php    # Kiểm tra dữ liệu nhật ký canh tác
-│   │   │       │   └── UploadCertificateRequest.php # Kiểm tra tệp chứng nhận tải lên
-│   │   │       └── Sales/
-│   │   │           ├── RecordWastageRequest.php      # Kiểm tra phiếu hao hụt của Sales
-│   │   │           ├── ResolveClaimRequest.php       # Kiểm tra phương án xử lý khiếu nại
-│   │   │           └── StoreFlashSaleRequest.php     # Kiểm tra dữ liệu tạo Flash Sale
-│   │   ├── Models/                                    # Các model Eloquent ánh xạ dữ liệu nghiệp vụ
-│   │   │   ├── BienDongKho.php                       # Biến động tồn kho, hao hụt và xuất hủy
-│   │   │   ├── CauHinhHeThong.php                    # Cấu hình vận hành hệ thống
-│   │   │   ├── ChiTietDonHang.php                    # Dòng sản phẩm trong đơn hàng
-│   │   │   ├── ChiTietFlashSale.php                  # Sản phẩm và giá trong Flash Sale
-│   │   │   ├── ChiTietGioHang.php                    # Dòng sản phẩm trong giỏ hàng
-│   │   │   ├── ChiTietGoi.php                        # Sản phẩm thuộc gói định kỳ
-│   │   │   ├── ChungNhan.php                         # Chứng nhận của nông trại
-│   │   │   ├── ChuongTrinhFlashSale.php              # Chương trình Flash Sale
-│   │   │   ├── DangKyGoi.php                         # Đăng ký gói định kỳ của khách hàng
-│   │   │   ├── DanhMuc.php                           # Danh mục sản phẩm
-│   │   │   ├── DiaChiGiaoHang.php                    # Địa chỉ giao hàng khách hàng
-│   │   │   ├── DiemTichLuy.php                       # Giao dịch điểm thưởng
-│   │   │   ├── DonHang.php                           # Đơn hàng
-│   │   │   ├── GiaoHang.php                          # Thông tin và trạng thái giao hàng
-│   │   │   ├── GioHang.php                           # Giỏ hàng khách hàng
-│   │   │   ├── GoiDinhKy.php                         # Gói nông sản định kỳ
-│   │   │   ├── HinhAnhNongTrai.php                   # Hình ảnh hồ sơ nông trại
-│   │   │   ├── HinhAnhSanPham.php                    # Hình ảnh sản phẩm
-│   │   │   ├── HoanTien.php                          # Thông tin hoàn tiền
-│   │   │   ├── KetQuaKiemDinh.php                    # Kết quả kiểm định nông sản hoặc môi trường
-│   │   │   ├── KhieuNai.php                          # Khiếu nại khách hàng
-│   │   │   ├── LichGiaoDinhKy.php                    # Lịch giao của gói định kỳ
-│   │   │   ├── LoCanhTac.php                         # Lô đất canh tác
-│   │   │   ├── LoHang.php                            # Lô hàng thu hoạch và tồn kho
-│   │   │   ├── MaQrTruyXuat.php                      # Mã QR truy xuất nguồn gốc
-│   │   │   ├── MuaVu.php                             # Mùa vụ canh tác
-│   │   │   ├── NguoiDung.php                         # Tài khoản người dùng và quan hệ RBAC
-│   │   │   ├── NhatKyCanhTac.php                     # Nhật ký các hoạt động canh tác
-│   │   │   ├── NongTrai.php                          # Thông tin nông trại
-│   │   │   ├── PhanBoLoHang.php                      # Phân bổ lô hàng cho đơn hàng
-│   │   │   ├── Quyen.php                             # Quyền trong ma trận phân quyền
-│   │   │   ├── SanPham.php                           # Sản phẩm nông sản
-│   │   │   ├── TepBangChung.php                      # Tệp ảnh/video bằng chứng khiếu nại
-│   │   │   ├── TepNhatKy.php                         # Tệp đính kèm nhật ký canh tác
-│   │   │   ├── ThanhToan.php                         # Giao dịch thanh toán
-│   │   │   └── VaiTro.php                            # Vai trò người dùng
-│   │   ├── Notifications/
-│   │   │   └── QueuedResetPasswordNotification.php   # Email đặt lại mật khẩu gửi qua queue
-│   │   ├── Providers/
-│   │   │   └── AppServiceProvider.php                # Đăng ký cấu hình và dịch vụ dùng chung
-│   │   ├── Services/                                 # Dịch vụ xử lý nghiệp vụ và tích hợp ngoài
-│   │   │   ├── ApiPayPaymentService.php              # Tạo và tra cứu giao dịch ApiPay
-│   │   │   ├── CartPricingService.php                # Tính giá giỏ hàng và tồn kho khả dụng
-│   │   │   ├── Catalog/
-│   │   │   │   ├── FlashSaleManagementService.php    # Logic tạo và cập nhật Flash Sale
-│   │   │   │   └── ProductCatalogService.php         # Logic truy vấn và lọc danh mục sản phẩm
-│   │   │   ├── CultivationPlotService.php            # Tính trạng thái và sản lượng lô canh tác
-│   │   │   ├── FefoStockService.php                  # Phân bổ tồn kho theo hạn sử dụng FEFO
-│   │   │   ├── GoongGeocodingService.php             # Tra cứu tọa độ địa chỉ qua Goong
-│   │   │   ├── Order/
-│   │   │   │   ├── OrderCancellationService.php      # Hủy đơn và hoàn lại tài nguyên liên quan
-│   │   │   │   ├── OrderCreationService.php          # Tạo đơn hàng và chi tiết đơn
-│   │   │   │   ├── SalesOrderProcessingService.php   # Quy trình xử lý đơn của nhân viên bán hàng
-│   │   │   │   └── ShippingEstimationException.php   # Lỗi nghiệp vụ khi ước tính giao hàng
-│   │   │   ├── QrCodeGeneratorService.php            # Sinh mã QR cho lô hàng
-│   │   │   ├── R2StorageService.php                  # Tải lên và quản lý tệp Cloudflare R2
-│   │   │   ├── RewardPointService.php                # Cộng, trừ và quy đổi điểm thưởng
-│   │   │   ├── SalesComplaintResolutionService.php   # Giải quyết khiếu nại bán hàng
-│   │   │   ├── ShippingDistanceService.php           # Tính khoảng cách và phí giao hàng
-│   │   │   ├── SubscriptionAddressGeocodingException.php # Lỗi địa chỉ khi xác định tọa độ giao hàng
-│   │   │   └── SubscriptionGeneratorService.php     # Sinh đơn từ lịch giao gói định kỳ
-│   │   └── Traits/
-│   │       └── ApiResponse.php                       # Định dạng phản hồi API thống nhất
-│   ├── bootstrap/
-│   │   ├── app.php                                   # Khởi tạo Laravel, đăng ký route và alias middleware
-│   │   └── providers.php                             # Danh sách service provider của ứng dụng
-│   ├── config/                                        # Cấu hình Laravel và dịch vụ tích hợp
+│   │   │   ├── Controllers/Api/    # Controller theo vai trò và chức năng
+│   │   │   ├── Middleware/         # Xác thực vai trò và quyền
+│   │   │   └── Requests/          # Validation dữ liệu đầu vào
+│   │   ├── Models/                 # Eloquent model
+│   │   └── Services/               # Thanh toán, kho, giao hàng và lưu trữ
 │   ├── database/
-│   │   ├── factories/
-│   │   │   └── UserFactory.php                       # Tạo người dùng giả lập cho kiểm thử
-│   │   ├── migrations/
-│   │   │   ├── 0001_01_01_000000_create_users_table.php # Tạo bảng người dùng mặc định Laravel
-│   │   │   ├── 0001_01_01_000001_create_cache_table.php # Tạo bảng cache
-│   │   │   ├── 0001_01_01_000002_create_jobs_table.php # Tạo bảng hàng đợi
-│   │   │   ├── 2026_11_17_043908_create_rbac_and_users_domain_tables.php # Tạo tài khoản, vai trò và quyền
-│   │   │   ├── 2026_11_17_044048_create_farm_and_catalog_domain_tables.php # Tạo nông trại và danh mục
-│   │   │   ├── 2026_11_17_044107_create_cultivation_batches_and_inventory_domain_tables.php # Tạo mùa vụ, lô và kho
-│   │   │   ├── 2026_11_17_044130_create_cart_subscriptions_and_flash_sales_domain_tables.php # Tạo giỏ, gói định kỳ và Flash Sale
-│   │   │   ├── 2026_11_17_044149_create_orders_payments_delivery_and_complaints_domain_tables.php # Tạo đơn, thanh toán, giao hàng và khiếu nại
-│   │   │   ├── 2026_11_17_044154_create_database_performance_functions.php # Tạo chỉ mục/hàm phục vụ truy vấn
-│   │   │   ├── 2026_11_17_052528_create_laravel_system_tables.php # Tạo các bảng hệ thống Laravel
-│   │   │   ├── 2026_11_18_201513_add_trang_thai_to_danh_muc_table.php # Bổ sung trạng thái danh mục
-│   │   │   ├── 2026_11_19_010000_add_idempotency_key_to_dang_ky_goi_table.php # Bổ sung khóa chống xử lý lặp đăng ký
-│   │   │   ├── 2026_11_19_020000_add_reward_point_conversion_setting.php # Bổ sung cấu hình quy đổi điểm thưởng
-│   │   │   ├── 2026_11_22_000000_create_hinh_anh_san_pham_table.php # Tạo bảng ảnh sản phẩm
-│   │   │   ├── 2026_11_22_000001_add_la_anh_chinh_to_hinh_anh_san_pham_table.php # Đánh dấu ảnh chính sản phẩm
-│   │   │   ├── 2026_11_23_000000_add_cod_payment_method.php # Bổ sung phương thức thanh toán COD
-│   │   │   └── 2026_11_23_000001_add_sales_order_filter_index.php # Thêm chỉ mục lọc đơn hàng Sales
-│   │   └── seeders/
-│   │       ├── DatabaseSeeder.php                    # Nạp dữ liệu mẫu chính
-│   │       └── sql/seed_nong_san_sach.sql             # Dữ liệu mẫu vai trò, tài khoản và nghiệp vụ
-│   ├── public/                                        # Điểm vào HTTP và tài nguyên công khai backend
-│   ├── resources/                                     # Thư mục tài nguyên Laravel (hiện không có logic giao diện)
-│   ├── routes/
-│   │   ├── api/
-│   │   │   ├── admin.php                             # API quản trị viên
-│   │   │   ├── customer.php                          # API khách hàng
-│   │   │   ├── farm.php                              # API nhân viên nông trại
-│   │   │   ├── public.php                            # API công khai
-│   │   │   └── sales.php                             # API nhân viên bán hàng
-│   │   ├── api.php                                   # Khai báo xác thực và nạp các nhóm API
-│   │   ├── auth.php                                  # Route xác thực web của Laravel
-│   │   ├── console.php                               # Lịch chạy các tác vụ định kỳ
-│   │   └── web.php                                   # Route web mặc định
-│   ├── storage/                                      # Log, cache và tệp do ứng dụng tạo
-│   ├── tests/
-│   │   ├── Feature/
-│   │   │   ├── Auth/
-│   │   │   │   ├── AuthenticationTest.php             # Kiểm thử đăng nhập và đăng xuất
-│   │   │   │   ├── EmailVerificationTest.php          # Kiểm thử xác minh email
-│   │   │   │   ├── PasswordResetTest.php              # Kiểm thử quy trình khôi phục mật khẩu
-│   │   │   │   └── RegistrationTest.php               # Kiểm thử đăng ký tài khoản
-│   │   │   ├── AdminApiTest.php                       # Kiểm thử API quản trị, thống kê và cấu hình
-│   │   │   ├── ApiIntegrationTest.php                 # Kiểm thử tích hợp API và định dạng phản hồi
-│   │   │   ├── ApiPayPaymentMethodMigrationTest.php   # Kiểm thử migration phương thức thanh toán
-│   │   │   ├── ApiPayWebhookTest.php                  # Kiểm thử xác minh webhook ApiPay
-│   │   │   ├── BrandStoryTest.php                     # Kiểm thử API câu chuyện thương hiệu
-│   │   │   ├── ConcurrencyStockTest.php               # Kiểm thử đồng thời và an toàn tồn kho
-│   │   │   ├── CustomerCartTest.php                   # Kiểm thử nghiệp vụ giỏ hàng
-│   │   │   ├── CustomerCheckoutTest.php               # Kiểm thử báo giá và thanh toán đơn hàng
-│   │   │   ├── CustomerClaimsTest.php                 # Kiểm thử gửi khiếu nại khách hàng
-│   │   │   ├── CustomerOrderManagementTest.php        # Kiểm thử quản lý đơn hàng khách hàng
-│   │   │   ├── CustomerSubscriptionTest.php           # Kiểm thử đăng ký và quản lý gói định kỳ
-│   │   │   ├── ExampleTest.php                        # Kiểm thử mẫu mặc định của Laravel
-│   │   │   ├── QrTraceTest.php                        # Kiểm thử truy xuất nguồn gốc bằng QR
-│   │   │   ├── R2StorageServiceTest.php               # Kiểm thử lưu trữ tệp trên R2
-│   │   │   ├── RbacSecurityTest.php                   # Kiểm thử xác thực và phân quyền RBAC
-│   │   │   ├── SalesComplaintWorkflowTest.php         # Kiểm thử quy trình xử lý khiếu nại của Sales
-│   │   │   ├── SalesInventoryAndFlashSaleTest.php    # Kiểm thử kho FEFO và Flash Sale
-│   │   │   └── SalesOrderManagementTest.php          # Kiểm thử quy trình đơn hàng Sales
-│   │   ├── Unit/
-│   │   │   ├── ApiPayPaymentServiceTest.php           # Kiểm thử dịch vụ thanh toán ApiPay
-│   │   │   ├── ExampleTest.php                        # Kiểm thử unit mẫu mặc định Laravel
-│   │   │   └── FefoStockServiceTest.php               # Kiểm thử phân bổ tồn kho theo FEFO
-│   │   └── TestCase.php                               # Lớp cơ sở cho các bài kiểm thử
-│   ├── .env.example                                  # Mẫu cấu hình môi trường backend
-│   ├── artisan                                       # CLI quản trị Laravel
-│   ├── composer.json                                 # Khai báo dependency và lệnh Composer
-│   └── phpunit.xml                                   # Cấu hình PHPUnit
+│   │   ├── migrations/             # Cấu trúc cơ sở dữ liệu
+│   │   └── seeders/                # Dữ liệu khởi tạo
+│   ├── routes/api/                 # Route công khai và theo vai trò
+│   ├── tests/                      # Kiểm thử feature và unit
+│   ├── .env.example
+│   └── composer.json
+│
 └── frontend/
-    ├── public/                                       # Tài nguyên tĩnh công khai
+    ├── public/
     ├── src/
-    │   ├── components/
-    │   │   ├── admin/
-    │   │   │   ├── catalog/
-    │   │   │   │   ├── AdminCategoryListTab.jsx      # Tab danh sách danh mục quản trị
-    │   │   │   │   ├── AdminProductListTab.jsx       # Tab danh sách sản phẩm quản trị
-    │   │   │   │   ├── AdminSubscriptionListTab.jsx  # Tab quản lý gói định kỳ
-    │   │   │   │   ├── CategoryDropdown.jsx          # Bộ chọn danh mục
-    │   │   │   │   ├── CategoryFormModal.jsx         # Form thêm và sửa danh mục
-    │   │   │   │   ├── ProductFormModal.jsx          # Form thêm và sửa sản phẩm
-    │   │   │   │   └── SubscriptionPackageFormModal.jsx # Form thêm và sửa gói định kỳ
-    │   │   │   ├── settings/
-    │   │   │   │   ├── FarmProfileSettingTab.jsx     # Cấu hình hồ sơ nông trại
-    │   │   │   │   ├── LoyaltySettingTab.jsx        # Cấu hình điểm thưởng
-    │   │   │   │   └── ShippingSettingTab.jsx        # Cấu hình vận chuyển
-    │   │   │   ├── users/
-    │   │   │   │   ├── RolePermissionMatrixTab.jsx   # Ma trận quyền theo vai trò
-    │   │   │   │   └── UserListTab.jsx               # Danh sách tài khoản
-    │   │   │   ├── KpiStatCards.jsx                  # Thẻ KPI báo cáo quản trị
-    │   │   │   ├── modals/UserPermissionModal.jsx    # Form tạo/sửa tài khoản và phân quyền
-    │   │   │   └── RevenueAndWastageCharts.jsx       # Biểu đồ doanh thu, sản lượng và hao hụt
-    │   │   ├── auth/
-    │   │   │   ├── ForgotPasswordModal.jsx           # Form yêu cầu khôi phục mật khẩu
-    │   │   │   ├── LoginModal.jsx                    # Form đăng nhập dạng modal
-    │   │   │   └── RegisterModal.jsx                 # Form đăng ký dạng modal
-    │   │   ├── common/
-    │   │   │   ├── Badge.jsx                         # Nhãn trạng thái dùng chung
-    │   │   │   ├── Button.jsx                        # Nút dùng chung
-    │   │   │   ├── EmptyState.jsx                    # Giao diện trạng thái không có dữ liệu
-    │   │   │   ├── FileUploader.jsx                  # Chọn và tải tệp lên
-    │   │   │   ├── MediaViewer.jsx                   # Xem ảnh, video và tài liệu
-    │   │   │   └── Pagination.jsx                    # Điều khiển phân trang
-    │   │   ├── customer/
-    │   │   │   ├── checkout/
-    │   │   │   │   ├── CheckoutDeliveryAndPayment.jsx # Địa chỉ giao và phương thức thanh toán
-    │   │   │   │   ├── CheckoutItemList.jsx           # Danh sách mặt hàng khi thanh toán
-    │   │   │   │   ├── CheckoutPendingPayment.jsx     # Trạng thái đơn chờ thanh toán
-    │   │   │   │   └── CheckoutSummaryCard.jsx        # Tóm tắt chi phí thanh toán
-    │   │   │   ├── modals/CreateClaimModal.jsx        # Form gửi khiếu nại kèm bằng chứng
-    │   │   │   ├── orders/
-    │   │   │   │   ├── ClaimHistoryCard.jsx           # Thẻ lịch sử khiếu nại
-    │   │   │   │   ├── OrderHistoryCard.jsx           # Thẻ lịch sử đơn hàng
-    │   │   │   │   ├── orderHistoryUtils.jsx          # Hàm định dạng dữ liệu lịch sử mua hàng
-    │   │   │   │   ├── SubscriptionHistoryCard.jsx    # Thẻ lịch sử gói định kỳ
-    │   │   │   ├── profile/
-    │   │   │   │   ├── AddressBookTab.jsx             # Quản lý sổ địa chỉ
-    │   │   │   │   ├── OrdersHistoryTab.jsx           # Tab lịch sử đơn hàng
-    │   │   │   │   ├── ProfileInfoTab.jsx             # Thông tin hồ sơ khách hàng
-    │   │   │   │   └── RewardHistoryTab.jsx           # Lịch sử điểm thưởng
-    │   │   │   ├── AddressDistancePicker.jsx          # Chọn địa chỉ và xem khoảng cách giao
-    │   │   │   ├── CartSummaryBox.jsx                  # Tóm tắt giỏ hàng
-    │   │   │   ├── SubscriptionPendingPayment.jsx     # Trạng thái thanh toán gói định kỳ
-    │   │   │   └── SubscriptionScheduleForm.jsx       # Chọn lịch giao gói định kỳ
-    │   │   ├── farm/
-    │   │   │   ├── batches/
-    │   │   │   │   ├── BatchDetailPanel.jsx           # Chi tiết lô hàng và các thông tin liên quan
-    │   │   │   │   ├── BatchFilterBar.jsx             # Bộ lọc danh sách lô hàng
-    │   │   │   │   ├── BatchTable.jsx                 # Bảng lô thu hoạch
-    │   │   │   │   ├── BatchTraceModal.jsx            # Xem nhanh dữ liệu truy xuất lô
-    │   │   │   │   └── BatchWastageModal.jsx          # Ghi nhận hao hụt từ lô hàng
-    │   │   │   ├── certificates/
-    │   │   │   │   ├── CertificateDeleteModal.jsx    # Xác nhận xóa chứng nhận
-    │   │   │   │   ├── CertificateDetailPanel.jsx    # Chi tiết chứng nhận
-    │   │   │   │   ├── CertificateFormModal.jsx      # Thêm và sửa hồ sơ chứng nhận
-    │   │   │   │   ├── CertificatePreviewModal.jsx   # Xem trước tệp chứng nhận
-    │   │   │   │   ├── CertificateStatCards.jsx      # Thống kê trạng thái chứng nhận
-    │   │   │   │   ├── CertificateTable.jsx          # Danh sách chứng nhận
-    │   │   │   │   └── InspectionResultModal.jsx     # Chi tiết kết quả kiểm định
-    │   │   │   ├── modals/
-    │   │   │   │   ├── AddFarmingLogModal.jsx         # Ghi nhật ký canh tác
-    │   │   │   │   ├── CreateBatchModal.jsx           # Tạo lô thu hoạch
-    │   │   │   │   └── QrPrintPreviewModal.jsx        # Xem trước tem QR để in
-    │   │   │   ├── seasons/
-    │   │   │   │   ├── PlotFormModal.jsx              # Thêm và sửa lô đất canh tác
-    │   │   │   │   ├── PlotListSection.jsx            # Danh sách lô đất
-    │   │   │   │   ├── PlotTimelinePanel.jsx          # Dòng thời gian hoạt động lô đất
-    │   │   │   │   ├── SeasonFormModal.jsx            # Thêm và sửa mùa vụ
-    │   │   │   │   └── SeasonListSection.jsx          # Danh sách mùa vụ
-    │   │   │   ├── wastage/
-    │   │   │   │   ├── InventoryAuditTab.jsx          # Kiểm kê tồn kho
-    │   │   │   │   ├── RecordWastageModal.jsx         # Ghi nhận hao hụt hoặc xuất hủy
-    │   │   │   │   ├── WastageHistoryTab.jsx          # Lịch sử hao hụt và điều chỉnh kho
-    │   │   │   │   └── WastageStatCards.jsx           # KPI tồn kho và hao hụt
-    │   │   │   └── FarmingLogTimeline.jsx             # Dòng thời gian nhật ký canh tác
-    │   │   ├── home/
-    │   │   │   ├── CategoryGridSection.jsx            # Lưới danh mục trang chủ
-    │   │   │   ├── FarmJourneySection.jsx             # Câu chuyện hành trình nông trại
-    │   │   │   ├── FeaturedProductsSection.jsx        # Sản phẩm nổi bật
-    │   │   │   ├── FlashSaleSection.jsx               # Khu vực Flash Sale
-    │   │   │   ├── GreenhouseShowcaseSection.jsx      # Hình ảnh giới thiệu nông trại
-    │   │   │   ├── HeroSection.jsx                    # Khối giới thiệu chính trang chủ
-    │   │   │   ├── SubscriptionPackagesSection.jsx    # Các gói định kỳ trên trang chủ
-    │   │   │   └── TrustBadgesSection.jsx             # Nhãn chứng nhận và tạo độ tin cậy
-    │   │   ├── navigation/
-    │   │   │   ├── header/
-    │   │   │   │   ├── HeaderUserMenu.jsx             # Menu tài khoản trên header
-    │   │   │   │   └── MobileNavDrawer.jsx            # Menu điều hướng trên thiết bị di động
-    │   │   │   ├── DynamicSidebar.jsx                 # Menu dashboard thay đổi theo vai trò
-    │   │   │   ├── StorefrontFooter.jsx               # Footer cửa hàng
-    │   │   │   └── StorefrontHeader.jsx               # Header cửa hàng
-    │   │   ├── public/
-    │   │   │   ├── product-detail/
-    │   │   │   │   ├── ProductDetailGallery.jsx       # Bộ ảnh chi tiết sản phẩm
-    │   │   │   │   ├── ProductPurchasePanel.jsx       # Giá, số lượng và thao tác mua
-    │   │   │   │   └── ProductQualityDetails.jsx      # Chất lượng và thông tin sản phẩm
-    │   │   │   ├── ProductCard.jsx                    # Thẻ sản phẩm
-    │   │   │   ├── ProductFilterSidebar.jsx           # Bộ lọc danh sách sản phẩm
-    │   │   │   ├── QrCodeScanner.jsx                  # Quét mã QR bằng camera
-    │   │   │   └── QrTraceTimeline.jsx                # Hiển thị các mốc truy xuất nguồn gốc
-    │   │   ├── sales/
-    │   │   │   ├── modals/
-    │   │   │   │   ├── DispatchOrderModal.jsx         # Điều phối giao đơn hàng
-    │   │   │   │   ├── RecordWastageModal.jsx         # Ghi nhận hao hụt tồn kho
-    │   │   │   │   └── ResolveClaimModal.jsx          # Xử lý khiếu nại khách hàng
-    │   │   │   ├── orders/
-    │   │   │   │   ├── SalesOrderDetailPanel.jsx      # Chi tiết đơn hàng cho Sales
-    │   │   │   │   └── SalesOrderTable.jsx            # Bảng đơn hàng cho Sales
-    │   │   │   ├── ExpiringAlertBanner.jsx            # Cảnh báo lô hàng sắp hết hạn
-    │   │   │   ├── FefoBatchTable.jsx                 # Bảng lô hàng sắp xếp theo FEFO
-    │   │   │   ├── FlashSaleCampaignCard.jsx          # Thẻ chương trình Flash Sale
-    │   │   │   ├── FlashSaleForm.jsx                  # Form dữ liệu Flash Sale
-    │   │   │   └── FlashSaleFormModal.jsx             # Modal tạo hoặc sửa Flash Sale
-    │   │   ├── ErrorDisplay.jsx                       # Hiển thị lỗi API hoặc lỗi trang
-    │   │   └── GlobalToast.jsx                        # Thông báo toàn cục
-    │   ├── context/
-    │   │   ├── AuthContext.jsx                        # Provider trạng thái đăng nhập
-    │   │   ├── authStateContext.js                    # Context trạng thái xác thực
-    │   │   ├── CartContext.jsx                        # Provider trạng thái giỏ hàng
-    │   │   ├── cartStateContext.js                    # Context trạng thái giỏ hàng
-    │   │   ├── useAuth.js                             # Hook truy cập phiên và vai trò
-    │   │   └── useCart.js                             # Hook truy cập giỏ hàng
+    │   ├── components/             # Component giao diện dùng chung và theo vai trò
+    │   ├── context/                # Auth context và state chung
     │   ├── hooks/
-    │   │   ├── useDebounce.js                         # Trì hoãn cập nhật giá trị tìm kiếm
-    │   │   └── usePaymentPolling.js                   # Kiểm tra định kỳ trạng thái thanh toán
     │   ├── layouts/
-    │   │   ├── DashboardLayout.jsx                    # Khung giao diện khu vực nội bộ
-    │   │   └── StorefrontLayout.jsx                   # Khung giao diện cửa hàng
     │   ├── pages/
-    │   │   ├── admin/
-    │   │   │   ├── AdminDashboardPage.jsx             # Dashboard báo cáo và thống kê
-    │   │   │   ├── CatalogManagePage.jsx              # Quản lý sản phẩm, danh mục và gói
-    │   │   │   ├── SystemSettingsPage.jsx             # Cấu hình hệ thống
-    │   │   │   └── UserManagementPage.jsx             # Quản lý tài khoản và phân quyền
-    │   │   ├── auth/
-    │   │   │   ├── ForgotPasswordPage.jsx             # Khôi phục mật khẩu
-    │   │   │   ├── LoginPage.jsx                      # Đăng nhập
-    │   │   │   └── RegisterPage.jsx                   # Đăng ký
-    │   │   ├── customer/
-    │   │   │   ├── CartPage.jsx                       # Giỏ hàng
-    │   │   │   ├── CheckoutPage.jsx                   # Xác nhận đơn và thanh toán
-    │   │   │   ├── OrderHistoryPage.jsx               # Lịch sử mua hàng
-    │   │   │   ├── RewardWalletPage.jsx               # Hồ sơ, đơn hàng và ví điểm thưởng
-    │   │   │   └── SubscriptionRegisterPage.jsx       # Đăng ký gói định kỳ
-    │   │   ├── farm/
-    │   │   │   ├── BatchHarvestPage.jsx               # Quản lý lô thu hoạch
-    │   │   │   ├── CertificateManagePage.jsx          # Quản lý chứng nhận và kiểm định
-    │   │   │   ├── InventoryWastagePage.jsx           # Kiểm kê và hao hụt nông trại
-    │   │   │   └── SeasonManagePage.jsx               # Quản lý mùa vụ và lô canh tác
-    │   │   ├── public/
-    │   │   │   ├── BrandStoryPage.jsx                 # Câu chuyện thương hiệu
-    │   │   │   ├── HomePage.jsx                       # Trang chủ cửa hàng
-    │   │   │   ├── ProductCatalogPage.jsx             # Danh mục và tìm kiếm sản phẩm
-    │   │   │   ├── ProductDetailPage.jsx              # Chi tiết sản phẩm
-    │   │   │   └── QrTraceabilityPage.jsx             # Tra cứu truy xuất nguồn gốc
-    │   │   ├── sales/
-    │   │   │   ├── CustomerClaimPage.jsx              # Quản lý khiếu nại
-    │   │   │   ├── FefoBatchTable.jsx                 # Trang/bảng tồn kho FEFO
-    │   │   │   ├── FlashSalePage.jsx                  # Quản lý Flash Sale
-    │   │   │   ├── InventoryFefoPage.jsx              # Quản lý tồn kho theo FEFO
-    │   │   │   └── SalesOrderPage.jsx                 # Quản lý đơn hàng bán
-    │   │   └── ApiTestPage.jsx                        # Trang kiểm tra API môi trường phát triển
     │   ├── routes/
-    │   │   ├── AppRouter.jsx                          # Khai báo đường dẫn toàn ứng dụng
-    │   │   ├── ProtectedRoute.jsx                     # Chặn trang yêu cầu đăng nhập
-    │   │   └── RoleGuard.jsx                          # Giới hạn trang theo vai trò
-    │   ├── services/
-    │   │   ├── adminApi.js                            # API quản trị viên
-    │   │   ├── authApi.js                             # API đăng nhập, đăng ký và khôi phục mật khẩu
-    │   │   ├── axiosClient.js                         # Axios client và xử lý xác thực/phản hồi chung
-    │   │   ├── customerApi.js                         # API khách hàng
-    │   │   ├── farmApi.js                             # API nhân viên nông trại
-    │   │   ├── publicApi.js                           # API nội dung công khai
-    │   │   ├── salesApi.js                            # API nhân viên bán hàng
-    │   │   └── storefrontApi.js                       # API dữ liệu trang cửa hàng
-    │   ├── App.css                                    # Kiểu dáng cấp ứng dụng
-    │   ├── App.jsx                                    # Component gốc và provider ứng dụng
-    │   ├── assets/                                    # Tài nguyên ảnh và biểu tượng; không liệt kê từng file
-    │   ├── index.css                                  # Kiểu dáng và chỉ thị Tailwind toàn cục
-    │   └── main.jsx                                   # Điểm khởi chạy React
-    ├── .env.example                                   # Mẫu cấu hình API URL cho frontend
-    ├── .oxlintrc.json                                 # Cấu hình Oxlint
-    ├── index.html                                     # HTML gốc của ứng dụng Vite
-    ├── package-lock.json                              # Khóa phiên bản dependency frontend
-    ├── package.json                                   # Dependency và lệnh chạy/build/lint
-    └── vite.config.js                                 # Cấu hình Vite và plugin Tailwind
+    │   └── services/               # Gọi REST API
+    ├── .env.example
+    └── package.json
 ```
 
-## Cài đặt và chạy local
+## Yêu cầu môi trường
 
-### Yêu cầu
+- PHP 8.2 trở lên.
+- Composer.
+- Node.js 20.19+ hoặc 22.13+.
+- npm.
+- MySQL 8+ nếu không sử dụng SQLite.
 
-- PHP **8.2 trở lên** và Composer.
-- Node.js **20.19+** hoặc **22.13+**, cùng npm.
-- MySQL 8+ nếu dùng MySQL; SQLite có sẵn trong PHP nếu chọn SQLite.
+## Cài đặt và chạy dự án
 
-### 1. Cấu hình Backend
+### 1. Cài đặt Backend
 
-Mở PowerShell tại thư mục gốc dự án:
+Mở PowerShell tại thư mục gốc và chạy:
 
 ```powershell
 cd backend
 composer install
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+Copy-Item .env.example .env
 php artisan key:generate
 ```
 
-Mặc định, `.env.example` chọn SQLite. Tạo tệp cơ sở dữ liệu nếu chưa có rồi chạy migrations và dữ liệu mẫu:
+Tạo SQLite database nếu dùng cấu hình mặc định:
 
 ```powershell
 if (-not (Test-Path database\database.sqlite)) {
     New-Item -ItemType File -Path database\database.sqlite | Out-Null
 }
-php artisan migrate --seed
 ```
 
-Nếu dùng MySQL, cập nhật `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` và `DB_PASSWORD` trong `backend/.env`, tạo database trước, sau đó chạy `php artisan migrate --seed`.
+Chạy migration và nạp dữ liệu mẫu:
+
+```powershell
+php artisan migrate --seed
+```
 
 Khởi động API:
 
@@ -476,81 +180,318 @@ Khởi động API:
 php artisan serve
 ```
 
-Backend mặc định chạy tại `http://127.0.0.1:8000`.
+Backend mặc định chạy tại `https://127.0.0.1:8000`.
 
-### 2. Cấu hình Frontend
+Endpoint kiểm tra kết nối:
 
-Mở một terminal khác tại thư mục gốc:
+```text
+GET https://127.0.0.1:8000/api/ping
+```
+
+### 2. Cài đặt Frontend
+
+Mở terminal mới tại thư mục gốc:
 
 ```powershell
 cd frontend
 npm ci
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+Copy-Item .env.example .env
 npm run dev
 ```
 
-`frontend/.env.example` đã cấu hình `VITE_API_URL=http://127.0.0.1:8000/api`. Nếu backend chạy ở địa chỉ khác, cập nhật biến này trong `frontend/.env`. Mở URL Vite hiển thị trong terminal (thường là `http://localhost:5173`).
+Frontend mặc định chạy tại địa chỉ được Vite hiển thị trong terminal, thường là `https://localhost:5173`.
 
-### Dịch vụ nền tùy chọn
+Nội dung mặc định của `frontend/.env`:
 
-Các terminal dưới đây chạy từ thư mục `backend`:
+```env
+VITE_API_URL=https://127.0.0.1:8000/api
+```
+
+Nếu backend sử dụng địa chỉ khác, thay đổi `VITE_API_URL` cho phù hợp.
+
+### 3. Chạy dịch vụ nền
+
+Mở terminal mới trong thư mục `backend` để chạy queue:
 
 ```powershell
 php artisan queue:work --tries=3
 ```
 
-Để chạy các lịch tác vụ tự động (đơn định kỳ, đơn chờ thanh toán và trạng thái hạn sử dụng lô):
+Chạy scheduler để xử lý các tác vụ định kỳ:
 
 ```powershell
 php artisan schedule:work
 ```
 
-Để kiểm thử email cục bộ, có thể chạy Mailpit và cấu hình SMTP trong `backend/.env` (Mailpit mặc định dùng cổng SMTP `1025`, giao diện xem thư `8025`). Nếu không cấu hình SMTP, email dùng cấu hình mặc định trong `.env`.
+## Cấu hình cơ sở dữ liệu
 
-## Tích hợp bên thứ ba
+`.env.example` mặc định sử dụng SQLite. Nếu chuyển sang MySQL, cập nhật các giá trị sau trong `backend/.env`:
 
-Các khóa sau chỉ đặt trong `backend/.env`, không đưa vào frontend hoặc Git:
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=xanhfarm
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-- **ApiPay:** cấu hình `APIPAY_ACCESS_KEY`, `APIPAY_SECRET_KEY`, `APIPAY_WEBHOOK_SECRET`, `APIPAY_WEBHOOK_URL` và `APIPAY_BANK_PUBLIC_ID` để bật luồng thanh toán. Webhook cần URL HTTPS có thể truy cập từ ApiPay.
-- **Goong Maps:** cấu hình `GOONG_API_KEY` để sử dụng các chức năng geocoding và tính khoảng cách giao hàng.
-- **Cloudflare R2:** thêm `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_ENDPOINT` và các giá trị phù hợp cho `R2_DEFAULT_REGION`, `R2_URL`, `R2_USE_PATH_STYLE_ENDPOINT` vào `backend/.env` để lưu trữ ảnh, video và tài liệu.
+Tạo database trong MySQL:
 
-Các biến môi trường cơ bản được liệt kê trong [`backend/.env.example`](backend/.env.example) và [`frontend/.env.example`](frontend/.env.example). Không commit tệp `.env` hoặc khóa API thật.
+```sql
+CREATE DATABASE xanhfarm
+CHARACTER SET utf8mb4
+COLLATE utf8mb4_unicode_ci;
+```
 
-## Kiểm thử và build
-
-Chạy các lệnh từ thư mục tương ứng:
+Sau đó chạy lại:
 
 ```powershell
-# Backend
 cd backend
-php artisan test
-
-# Frontend (terminal riêng)
-cd frontend
-npm run lint
-npm run build
+php artisan migrate --seed
 ```
+
+> `php artisan migrate:fresh --seed` xóa toàn bộ bảng hiện có trước khi tạo lại database. Chỉ chạy lệnh này trong môi trường phát triển.
 
 ## Tài khoản dữ liệu mẫu
 
-Sau khi chạy `php artisan migrate --seed`, có thể đăng nhập bằng các tài khoản dưới đây. Mật khẩu seed chung là `password`; chỉ sử dụng trong môi trường local và đổi thông tin trước khi triển khai.
+Mật khẩu chung của các tài khoản seed là `password`. Chỉ sử dụng cho môi trường local và đổi mật khẩu trước khi triển khai.
 
-| Vai trò | Email | Khu vực |
+| Vai trò | Email | Khu vực truy cập |
 | --- | --- | --- |
 | Admin | `admin@nongsansach.vn` | `/admin` |
 | Sales | `sales.ha@nongsansach.vn` | `/sales/orders` |
 | Nhân viên nông trại | `farm.kythuat@nongsansach.vn` | `/farm/seasons` |
 | Khách hàng | `ngocanh.khach@gmail.com` | Trang cửa hàng |
 
-> **Lưu ý:** `php artisan migrate:fresh --seed` sẽ xóa toàn bộ bảng và dữ liệu hiện có trước khi tạo lại. Chỉ dùng lệnh này khi có chủ đích làm mới database local.
+## Tích hợp bên thứ ba
+
+### ApiPay
+
+Cấu hình trong `backend/.env`:
+
+```env
+APIPAY_API_BASE_URL=https://app.apipay.vn/v1/client
+APIPAY_DASHBOARD_URL=https://my.apipay.vn
+APIPAY_ACCESS_KEY=
+APIPAY_SECRET_KEY=
+APIPAY_WEBHOOK_SECRET=
+APIPAY_WEBHOOK_URL=
+APIPAY_BANK_PUBLIC_ID=test_bank_7bba1426e98438a8
+APIPAY_BANK_NAME=ApiPay
+```
+
+Webhook ApiPay phải được gửi đến URL công khai, có thể truy cập từ ApiPay và được xác minh bằng khóa bí mật ở backend.
+
+### Goong Maps
+
+```env
+GOONG_API_KEY=
+GOONG_DISTANCE_MATRIX_URL=https://rsapi.goong.io/DistanceMatrix
+GOONG_GEOCODING_URL=https://rsapi.goong.io/Geocode
+SHIPPING_PRICE_PER_KM=2000
+```
+
+Goong Maps dùng để chuyển địa chỉ thành tọa độ và tính khoảng cách giao hàng.
+
+### Cloudflare R2
+
+Cấu hình các biến R2 trong `backend/.env` khi sử dụng lưu trữ media hoặc tài liệu trên R2:
+
+```env
+R2_ACCESS_KEY_ID=
+R2_SECRET_ACCESS_KEY=
+R2_BUCKET=
+R2_ENDPOINT=
+R2_DEFAULT_REGION=auto
+R2_URL=
+R2_USE_PATH_STYLE_ENDPOINT=false
+```
+
+Nếu dự án là repository công khai, không push file `.env`, access key, secret key hoặc webhook secret. Trong chế độ đóng gói toàn bộ dữ liệu hiện tại, `.gitignore` đang để trống; cần thay thế secret bằng placeholder trước khi commit.
+
+## Kiểm thử và build
+
+Chạy toàn bộ kiểm thử backend:
+
+```powershell
+cd backend
+php artisan test
+```
+
+Kiểm tra lint frontend:
+
+```powershell
+cd frontend
+npm run lint
+```
+
+Build frontend cho production:
+
+```powershell
+npm run build
+```
+
+Kết quả build được tạo tại `frontend/dist`.
+
+### Cấu hình bảo mật môi trường
+
+Các giá trị `.env` sau được dùng để áp dụng chính sách CORS và thời hạn token:
+
+```env
+APP_ENV=production
+APP_DEBUG=false
+FRONTEND_URL=https://your-frontend-domain.example
+FRONTEND_URLS=https://your-frontend-domain.example
+SANCTUM_EXPIRATION=480
+```
+
+- `.gitignore` ở thư mục gốc, backend và frontend đang để trống theo yêu cầu đóng gói toàn bộ dữ liệu. Hệ thống Git vì vậy có thể theo dõi `.env`, database, khóa API, dependency và file build. Không đưa repository công khai khi thư mục chứa secret thật.
+- Xóa hoặc thay placeholder cho mọi secret trong `backend/.env` và `frontend/.env` trước khi push repository công khai.
+- Nếu cần triển khai production an toàn, bật lại `.gitignore` cho `.env`, `*.sqlite`, `node_modules/`, `vendor/`, `dist/` và log/runtime data.
+- Chỉ đặt một hoặc nhiều origin frontend hợp lệ trong `FRONTEND_URLS`, phân tách bằng dấu phẩy.
+- `SANCTUM_EXPIRATION` tính bằng phút.
+- Không sử dụng `APP_DEBUG=true` trên production.
+- ApiPay, Goong Maps và R2 credential chỉ được cấu hình ở backend.
+- `Totp_*` được dùng để thiết lập MFA TOTP cho tài khoản `admin`, `sales` và `farm_staff`.
+- Chạy `php artisan migrate --force` sau khi cập nhật để tạo bảng audit và cột MFA.
+- Chạy `php artisan security:encrypt-sensitive-data` một lần sau khi triển khai để mã hóa dữ liệu PII hiện có.
+- Các trường PII được mã hóa hai chiều bằng Laravel Encryption: số điện thoại, địa chỉ nhận hàng, nội dung khiếu nại, đường dẫn bằng chứng và mã vận đơn.
+- Mật khẩu tiếp tục dùng băm BCrypt/Hash Laravel, không lưu hoặc mã hóa mật khẩu dưới dạng văn bản có thể giải mã.
+- `APP_KEY` và toàn bộ secret bên thứ ba phải được quản lý riêng ở production; sao lưu khóa mã hóa cùng quy trình bảo vệ backup.
+
+## Các lệnh hữu ích
+
+```powershell
+# Xóa cache cấu hình backend
+cd backend
+php artisan optimize:clear
+
+# Chạy migration mới
+php artisan migrate
+
+# Chạy migration và dữ liệu mẫu
+php artisan migrate --seed
+
+# Xem danh sách route API
+php artisan route:list
+
+# Định dạng code PHP
+./vendor/bin/pint
+
+# Chạy backend bằng lệnh dev tổng hợp của Composer
+composer run dev
+
+# Chạy frontend
+cd ../frontend
+npm run dev
+```
+
+## Threat modeling và bảo mật
+
+Phần này mô tả các rủi ro thiết kế cần xem xét và trạng thái đối chiếu với mã nguồn hiện tại. Đánh giá này ở mức architecture-based review, chưa thay thế kiểm thử thâm nhập, pentest hoặc cấu hình audit cho môi trường production.
+
+### Sơ đồ vùng tin cậy
+
+```text
+Khách hàng / Nhân viên / Quản trị viên
+                  |
+                  v
+Frontend React + Vite
+                  |
+                  | REST/JSON + Sanctum Bearer Token
+                  v
+Laravel API + RBAC + Middleware
+                  |
+                  +--> Database
+                  +--> ApiPay
+                  +--> Goong Maps
+                  +--> Media Storage
+                  +--> Queue / Scheduler
+                  +--> Audit và Log
+```
+
+### Các tài sản cần bảo vệ
+
+- Tài khoản, token xác thực và thông tin cá nhân.
+- Địa chỉ giao hàng, lịch sử mua hàng và điểm thưởng.
+- Thông tin thanh toán, mã giao dịch và trạng thái đơn hàng.
+- Tồn kho, lịch sử điều chỉnh kho và dữ liệu FEFO.
+- Mùa vụ, lô thu hoạch, chứng nhận và dữ liệu truy xuất QR.
+- Khóa ApiPay, khóa Goong Maps, khóa R2 và webhook secret.
+- Bằng chứng khiếu nại, nhật ký nông trại và tài liệu kiểm định.
+- Cấu hình vận hành, phân quyền và dữ liệu báo cáo.
+
+### Trạng thái kiểm soát hiện tại
+
+Các kiểm tra sau dựa trên source code hiện tại và kiểm thử trong repository. Kết quả không khẳng định rằng kiểm soát đã được triển khai an toàn trong production.
+
+| Khu vực | Kiểm soát hiện có | Trạng thái |
+| --- | --- | --- |
+| Xác thực và RBAC | Sanctum, middleware `role`, `permission`, kiểm tra tài khoản khóa và thời hạn token 480 phút | Đã áp dụng; cần kiểm tra thêm object-level authorization theo từng endpoint |
+| MFA tài khoản đặc quyền | TOTP cho `admin`, `sales`, `farm_staff`; challenge/setup/verify bằng cache ngắn hạn | Đã áp dụng |
+| Thanh toán | Webhook ApiPay dùng HMAC, kiểm tra amount, reference, transaction, replay và cộng điểm idempotent | Đã áp dụng kiểm soát cơ bản; cần audit cấu hình production |
+| Tồn kho và race condition | Sử dụng `lockForUpdate`, database transaction và FEFO trong luồng đặt hàng | Đã áp dụng; cần chạy kiểm thử MySQL concurrency |
+| Upload | Validation loại file, dung lượng và giới hạn cho khiếu nại, sản phẩm, chứng nhận và media nông trại | Cần phân biệt storage public/private và kiểm tra malware |
+| Queue và Scheduler | Có command cho đơn chờ thanh toán, đơn định kỳ và trạng thái hạn sử dụng | Cần kiểm tra retry, idempotency và cảnh báo job thất bại |
+| Rate limiting | Throttle đăng nhập/đăng ký, API theo vai trò, API công khai và webhook | Đã áp dụng ở tầng route |
+| CORS | Allowlist origin, method và header; chỉ cho phép localhost ở môi trường local | Đã áp dụng |
+| Secrets và Git | Chỉ tài khoản GitHub `0306241143-star` được cấp quyền push/merge; cấu hình quyền này tại GitHub. Không commit `.env`, mật khẩu, token, khóa API, private key, dump database hoặc dữ liệu cá nhân | Cần cấu hình quyền repository/branch protection và giữ secret ngoài Git |
+| Audit và logging | Laravel log, Spatie Activitylog được cài đặt và webhook ghi sự kiện lỗi/thành công | Cần xác định phạm vi audit, retention và log aggregation |
+| Storage | Có hỗ trợ R2 và tùy chọn bucket/private/public | Cần xác định chính sách bucket, least privilege và rotation key |
+
+Các kiểm soát thanh toán có thể đối chiếu tại [ApiPayWebhookController.php](backend/app/Http/Controllers/Api/Webhook/ApiPayWebhookController.php). Cấu hình middleware và exception JSON nằm tại [bootstrap/app.php](backend/bootstrap/app.php).
+
+### Nhóm rủi ro cần ưu tiên
+
+| Ưu tiên | Rủi ro | Yêu cầu triển khai |
+| --- | --- | --- |
+| P0 | Secrets management | Khi bật lại bảo vệ Git, không commit `.env`, secret hoặc khóa API; dùng secret manager hoặc biến môi trường production |
+| P0 | Webhook và thanh toán | Xác minh chữ ký, amount, reference, replay và transaction; đối soát giao dịch định kỳ |
+| P1 | Object-level authorization | Khách hàng chỉ truy cập đơn, địa chỉ, khiếu nại và gói thuộc về tài khoản của mình |
+| P1 | Phân quyền nhân viên | Tách phạm vi dữ liệu, action và thao tác nhạy cảm theo vai trò và khu vực nghiệp vụ |
+| P1 | Session và token | Thiết lập thời hạn token, thu hồi khi khóa tài khoản/đăng xuất, blacklist thiết bị khi cần |
+| P1 | XSS và CSRF | Dùng HTTPS, sanitize dữ liệu hiển thị, cấu hình CORS theo origin và chính sách xác thực phù hợp |
+| P1 | PII và retention | Xác định dữ liệu cá nhân lưu giữ bao lâu, mã hóa dữ liệu nhạy cảm và quy trình xóa |
+| P1 | Race condition kho hàng | Giữ lock trong transaction, kiểm thử đặt hàng đồng thời và rollback |
+| P1 | Business logic abuse | Kiểm tra giá, giới hạn Flash Sale, điểm thưởng, gói định kỳ và idempotency key ở backend |
+| P1 | Upload và storage | Allowlist file, kiểm tra MIME thực tế, private bucket, signed URL và retention bằng chứng |
+| P1 | Queue và Scheduler | Tác vụ idempotent, retry có backoff, timeout, failed-job alert và transaction recovery |
+| P1 | Audit và monitoring | Ghi actor, action, target, timestamp và kết quả cho role, thanh toán, kho, điểm thưởng và cấu hình |
+| P2 | QR truy xuất | Chỉ dùng QR để truy cập dữ liệu; kiểm soát quyền cập nhật và lưu lịch sử thay đổi |
+| P2 | Goong Maps | Backend kiểm tra địa chỉ, giới hạn quota, timeout, fallback và kiểm soát chi phí |
+
+### Checklist trước production
+
+- [ ] Bật HTTPS và cấu hình CORS theo domain production.
+- [ ] Giới hạn `.env`, secret và khóa API ở hệ thống triển khai.
+- [ ] Kiểm tra object-level authorization cho mọi endpoint theo ID.
+- [ ] Xác minh chữ ký và idempotency của webhook ApiPay.
+- [ ] Chạy kiểm thử đặt hàng, thanh toán và kho đồng thời.
+- [ ] Thiết lập rate limiting cho đăng nhập, checkout, claim và upload.
+- [ ] Phân biệt public/private storage và áp dụng least privilege cho R2.
+- [ ] Kiểm tra file upload bằng danh sách MIME hợp lệ và giới hạn dung lượng.
+- [ ] Bật audit cho thao tác role, thanh toán, kho, điểm thưởng và cấu hình.
+- [ ] Không ghi password, token, secret hoặc dữ liệu thanh toán nhạy cảm trong log.
+- [ ] Theo dõi failed jobs, exception, latency và API quota.
+- [ ] Kiểm thử queue retry, duplicate job, timeout và recovery.
+- [ ] Thiết lập retention và quy trình xóa PII/bằng chứng khi hết hạn.
+- [ ] Xác nhận QR truy xuất chỉ hiển thị dữ liệu công khai phù hợp.
+- [ ] Chạy security review và test plan trên môi trường staging trước khi phát hành.
+
+## Tài liệu và minh chứng
+
+- [Tài liệu bảo mật và hướng dẫn báo cáo lỗ hổng](SECURITY.md)
+- [Ảnh giao diện XanhFarm (PDF)](Playwright-Report/reports/XanhFarm-Screenshots.pdf) — gồm ảnh Playwright theo khu vực.
+- [Báo cáo kiểm thử giao diện](Playwright-Report/reports/test-summary.html)
+- [Video demo tích hợp Frontend và Backend](Tuan_06_CV_T02_B6_01_Le_Minh_Quan_Minh_Chung_FE_BE_Demo/03-video-demo/Tuan_06_CV_T02_B5_03_Le_Minh_Quan_Demo_Tich_Hop_FE.mp4)
 
 ## Thành viên thực hiện
 
 | Họ và tên | Đóng góp chính |
 | --- | --- |
-| Nguyễn Hoài Linh | Khởi tạo ứng dụng, tích hợp API, xác thực và RBAC. |
-| Ngô Gia Bảo | Cơ sở dữ liệu, danh mục, truy xuất QR, đơn hàng và kho FEFO/Flash Sale. |
-| Lê Minh Quân | Tích hợp ApiPay, Goong Maps và chức năng khách hàng. |
-| Nguyễn Vũ Anh Khoa | Layout, điều hướng và chức năng quản lý nông trại. |
-| Lê Minh Tài | Trang cửa hàng, danh mục, câu chuyện thương hiệu, giao hàng và khiếu nại. |
+| Nguyễn Hoài Linh | Khởi tạo ứng dụng, tích hợp API, xác thực và RBAC |
+| Ngô Gia Bảo | Cơ sở dữ liệu, truy xuất QR, đơn hàng và kho FEFO |
+| Lê Minh Quân | ApiPay, Goong Maps, chức năng khách hàng và bảo mật hệ thống |
+| Nguyễn Vũ Anh Khoa | Layout, điều hướng và quản lý nông trại |
+| Lê Minh Tài | Trang cửa hàng, thương hiệu, giao hàng và khiếu nại |

@@ -382,6 +382,7 @@ class RetailOrderController extends Controller
 
         $user->Mat_khau_ma_hoa = Hash::make($validated['new_password']);
         $user->save();
+        $user->tokens()->delete();
 
         return $this->successResponse(
             message: 'Đổi mật khẩu tài khoản thành công.',

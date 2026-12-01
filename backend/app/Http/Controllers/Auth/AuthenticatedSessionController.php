@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\ValidationException;
 
 class AuthenticatedSessionController extends Controller
@@ -65,6 +66,36 @@ class AuthenticatedSessionController extends Controller
                 errors: [
                     'email' => ['Tài khoản này đã bị khóa do vi phạm chính sách hoặc bởi Quản trị viên.'],
                 ]
+            );
+        }
+
+        if (in_array($user->getRoleSlug(), ['admin', 'sales', 'farm_staff'], true)) {
+            $challenge = Str::random(40);
+
+            if ($user->Totp_enabled_at === null || empty($user->Totp_secret)) {
+                Cache::put('mfa_setup_'.$challenge, (int) $user->Ma_nguoi_dung, 600);
+
+                return $this->successResponse(
+                    message: 'Tài khoản yêu cầu thiết lập xác thực hai bước.',
+                    data: [
+                        'mfa_required' => true,
+                        'mfa_setup_required' => true,
+                        'challenge' => $challenge,
+                    ],
+                    status: 202
+                );
+            }
+
+            Cache::put('mfa_login_'.$challenge, (int) $user->Ma_nguoi_dung, 300);
+
+            return $this->successResponse(
+                message: 'Vui lòng nhập mã xác thực MFA.',
+                data: [
+                    'mfa_required' => true,
+                    'mfa_setup_required' => false,
+                    'challenge' => $challenge,
+                ],
+                status: 202
             );
         }
 

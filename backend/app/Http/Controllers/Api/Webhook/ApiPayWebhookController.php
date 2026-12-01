@@ -151,10 +151,15 @@ class ApiPayWebhookController extends Controller
             ]);
 
             if ($payment->Ma_don_hang) {
-                DonHang::query()
+                $order = DonHang::query()
                     ->where('Ma_don_hang', $payment->Ma_don_hang)
                     ->where('Trang_thai', 'Cho_thanh_toan')
-                    ->update(['Trang_thai' => 'Cho_xac_nhan']);
+                    ->lockForUpdate()
+                    ->first();
+
+                if ($order) {
+                    $order->update(['Trang_thai' => 'Cho_xac_nhan']);
+                }
             } elseif ($payment->Ma_dang_ky_goi) {
                 DangKyGoi::query()
                     ->where('Ma_dang_ky', $payment->Ma_dang_ky_goi)

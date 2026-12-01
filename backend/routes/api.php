@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Auth\MfaController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -85,10 +86,18 @@ if (app()->environment(['local', 'testing'])) {
 }
 
 // Các API xác thực công khai, không yêu cầu access token.
-Route::post('/register', [RegisteredUserController::class, 'store']);
-Route::post('/login', [AuthenticatedSessionController::class, 'store']);
-Route::post('/forgot-password', [PasswordResetLinkController::class, 'store']);
-Route::post('/reset-password', [NewPasswordController::class, 'store']);
+Route::middleware('throttle:5,1')->group(function () {
+    Route::post('/register', [RegisteredUserController::class, 'store']);
+    Route::post('/login', [AuthenticatedSessionController::class, 'store']);
+    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store']);
+    Route::post('/reset-password', [NewPasswordController::class, 'store']);
+});
+
+Route::middleware('throttle:5,1')->prefix('mfa')->group(function () {
+    Route::post('/setup', [MfaController::class, 'setup']);
+    Route::post('/enable', [MfaController::class, 'enable']);
+    Route::post('/verify', [MfaController::class, 'verify']);
+});
 
 // Gom các endpoint cần access token Sanctum vào cùng middleware xác thực.
 Route::middleware('auth:sanctum')->group(function () use ($standardOk) {
@@ -106,11 +115,11 @@ Route::middleware('auth:sanctum')->group(function () use ($standardOk) {
             return response()->json([
                 'success'    => false,
                 'message'    => 'Tài khoản của bạn đã bị tạm khóa. Vui lòng liên hệ quản trị viên.',
-                'error_code' => 'FORBIDDEN',
+                'error_code' => 'UNAUTHENTICATED',
                 'data'       => null,
                 'meta'       => null,
                 'errors'     => null,
-            ], 403);
+            ], 401);
         }
 
         // Nạp vai trò và quyền khi chưa có sẵn để tránh truy vấn lặp.
@@ -134,7 +143,8 @@ Route::middleware('auth:sanctum')->group(function () use ($standardOk) {
 });
 
 // Webhook không dùng Sanctum; controller xác minh nguồn gửi bằng chữ ký HMAC.
-Route::post('/webhooks/apipay', \App\Http\Controllers\Api\Webhook\ApiPayWebhookController::class);
+Route::middleware('throttle:120,1')
+    ->post('/webhooks/apipay', \App\Http\Controllers\Api\Webhook\ApiPayWebhookController::class);
 
 // Tách route theo vai trò/ngữ cảnh để mỗi nhóm quản lý endpoint riêng.
 require __DIR__ . '/api/public.php';

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\FallbackEncrypted;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -14,6 +15,13 @@ class GiaoHang extends Model
 
     // Cho phép ghi hàng loạt dữ liệu giao hàng.
     protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'Ma_van_don' => FallbackEncrypted::class,
+        ];
+    }
 
     public function donHang(): BelongsTo
     {

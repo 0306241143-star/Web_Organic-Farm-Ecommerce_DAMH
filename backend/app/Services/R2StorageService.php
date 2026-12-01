@@ -59,8 +59,9 @@ class R2StorageService
                 }
 
                 try {
+                    $visibility = $cleanFolder === self::FOLDER_COMPLAINTS ? 'private' : 'public';
                     $stored = Storage::disk($this->disk)->put($path, $stream, [
-                        'visibility'  => 'public',
+                            'visibility'  => $visibility,
                         'ContentType' => 'image/webp',
                     ]);
                 } finally {
@@ -87,7 +88,7 @@ class R2StorageService
                 $path = "{$cleanFolder}/{$datePrefix}/" . Str::uuid()->toString() . '.webp';
 
                 $stored = Storage::disk($this->disk)->put($path, $optimized['binary'], [
-                    'visibility'  => 'public',
+                    'visibility'  => $cleanFolder === self::FOLDER_COMPLAINTS ? 'private' : 'public',
                     'ContentType' => 'image/webp',
                 ]);
 
@@ -116,7 +117,7 @@ class R2StorageService
 
                     $stream = fopen($compressedVideoPath, 'rb');
                     $stored = Storage::disk($this->disk)->put($path, $stream, [
-                        'visibility'  => 'public',
+                        'visibility'  => $cleanFolder === self::FOLDER_COMPLAINTS ? 'private' : 'public',
                         'ContentType' => 'video/mp4',
                     ]);
                     if (is_resource($stream)) {
@@ -150,7 +151,7 @@ class R2StorageService
             dirname($path),
             $file,
             basename($path),
-            ['visibility' => 'public']
+            ['visibility' => $cleanFolder === self::FOLDER_COMPLAINTS ? 'private' : 'public']
         );
 
         if (! $stored) {
@@ -212,6 +213,31 @@ class R2StorageService
         }
 
         return Storage::disk($this->disk)->url($cleanPath);
+    }
+
+    public function temporaryUrl(?string $pathOrUrl, int $minutes = 10): ?string
+    {
+        if (! is_string($pathOrUrl) || trim($pathOrUrl) === '') {
+            return null;
+        }
+
+        if (! str_starts_with($pathOrUrl, 'http://') && ! str_starts_with($pathOrUrl, 'https://')) {
+            return $pathOrUrl;
+        }
+
+        $path = $this->extractPath($pathOrUrl);
+        if ($path === '') {
+            return null;
+        }
+
+        try {
+            return Storage::disk($this->disk)->temporaryUrl(
+                $path,
+                now()->addMinutes($minutes)
+            );
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     /**

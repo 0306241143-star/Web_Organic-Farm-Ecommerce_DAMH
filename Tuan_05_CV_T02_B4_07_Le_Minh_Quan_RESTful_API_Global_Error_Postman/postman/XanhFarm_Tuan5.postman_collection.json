@@ -1,0 +1,503 @@
+{
+  "info": {
+    "name": "XanhFarm - Tuan 5 API",
+    "description": "Postman requests for batch CRUD, cart/checkout FEFO, traceability QR, and JSON error handling. This repository currently uses /api (not /api/v1).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://127.0.0.1:8000/api" },
+    { "key": "farmToken", "value": "" },
+    { "key": "customerToken", "value": "" },
+    { "key": "salesToken", "value": "" },
+    { "key": "batchId", "value": "" },
+    { "key": "emptyBatchId", "value": "" },
+    { "key": "plotId", "value": "" },
+    { "key": "harvestQuantity", "value": "20" },
+    { "key": "harvestDate", "value": "" },
+    { "key": "expiryDate", "value": "" },
+    { "key": "productId", "value": "1" },
+    { "key": "quantity", "value": "10" },
+    { "key": "addressId", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "qrCode", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. CRUD Lo hang",
+      "item": [
+        {
+          "name": "Dang nhap Farm Staff - luu farmToken",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 && pm.response.json().data && pm.response.json().data.token) {",
+                  "  pm.collectionVariables.set('farmToken', pm.response.json().data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"farm.nong@nongsansach.vn\",\n  \"password\": \"password\"\n}"
+            },
+            "url": "{{baseUrl}}/login"
+          }
+        },
+        {
+          "name": "GET lo canh tac du dieu kien thu hoach",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmToken}}" }
+            ],
+            "url": "{{baseUrl}}/farm/batches/eligible-plots"
+          }
+        },
+        {
+          "name": "GET danh sach lo hang",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmToken}}" }
+            ],
+            "url": "{{baseUrl}}/farm/batches"
+          }
+        },
+        {
+          "name": "POST tao lo hang moi - expected 201",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const harvestDate = new Date();",
+                  "const expiryDate = new Date(harvestDate);",
+                  "expiryDate.setDate(expiryDate.getDate() + 10);",
+                  "pm.collectionVariables.set('harvestDate', harvestDate.toISOString().slice(0, 10));",
+                  "pm.collectionVariables.set('expiryDate', expiryDate.toISOString().slice(0, 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201 && pm.response.json().data && pm.response.json().data.id) {",
+                  "  pm.collectionVariables.set('batchId', pm.response.json().data.id);",
+                  "  pm.collectionVariables.set('emptyBatchId', pm.response.json().data.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"Ma_lo_canh_tac\": {{plotId}},\n  \"Ngay_thu_hoach\": \"{{harvestDate}}\",\n  \"Han_su_dung\": \"{{expiryDate}}\",\n  \"So_luong_thu_hoach\": {{harvestQuantity}},\n  \"Ghi_chu\": \"Lo thu hoach kiem thu Tuan 5\"\n}"
+            },
+            "url": "{{baseUrl}}/farm/batches"
+          }
+        },
+        {
+          "name": "GET chi tiet lo hang",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmToken}}" }
+            ],
+            "url": "{{baseUrl}}/farm/batches/{{batchId}}"
+          }
+        },
+        {
+          "name": "PUT cap nhat lo hang",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"expiry_date\": \"{{expiryDate}}\",\n  \"status\": \"Con_hang\",\n  \"notes\": \"Da kiem tra lo thu nghiem\"\n}"
+            },
+            "url": "{{baseUrl}}/farm/batches/{{batchId}}"
+          }
+        },
+        {
+          "name": "PATCH cap nhat trang thai lo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Con_hang\"\n}"
+            },
+            "url": "{{baseUrl}}/farm/batches/{{batchId}}/status"
+          }
+        },
+        {
+          "name": "POST xuat huy het lo kiem thu truoc khi DELETE",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": {{harvestQuantity}},\n  \"type\": \"Xuat_huy\",\n  \"reason\": \"Huy lo kiem thu Postman\"\n}"
+            },
+            "url": "{{baseUrl}}/farm/batches/{{emptyBatchId}}/wastage"
+          },
+          "description": "Use only the test batch created by the POST request. This empties that batch so the following DELETE can demonstrate its successful path."
+        },
+        {
+          "name": "DELETE huy lo rong - set emptyBatchId truoc khi gui",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmToken}}" }
+            ],
+            "url": "{{baseUrl}}/farm/batches/{{emptyBatchId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Gio hang va Dat hang FEFO",
+      "item": [
+        {
+          "name": "Dang nhap Customer - luu customerToken",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 && pm.response.json().data && pm.response.json().data.token) {",
+                  "  pm.collectionVariables.set('customerToken', pm.response.json().data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ngocanh.khach@gmail.com\",\n  \"password\": \"password\"\n}"
+            },
+            "url": "{{baseUrl}}/login"
+          }
+        },
+        {
+          "name": "Dang nhap Sales - luu salesToken",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 && pm.response.json().data && pm.response.json().data.token) {",
+                  "  pm.collectionVariables.set('salesToken', pm.response.json().data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sales.ha@nongsansach.vn\",\n  \"password\": \"password\"\n}"
+            },
+            "url": "{{baseUrl}}/login"
+          }
+        },
+        {
+          "name": "GET gio hang",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" }
+            ],
+            "url": "{{baseUrl}}/customer/cart"
+          }
+        },
+        {
+          "name": "POST them san pham vao gio",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": {{productId}},\n  \"quantity\": {{quantity}}\n}"
+            },
+            "url": "{{baseUrl}}/customer/cart/items"
+          }
+        },
+        {
+          "name": "PUT cap nhat so luong gio hang",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"quantity\": {{quantity}}\n}"
+            },
+            "url": "{{baseUrl}}/customer/cart/items/{{productId}}"
+          }
+        },
+        {
+          "name": "POST bao gia checkout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address_id\": {{addressId}}\n}"
+            },
+            "url": "{{baseUrl}}/customer/checkout/quote"
+          }
+        },
+        {
+          "name": "POST tao don COD va phan bo FEFO",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201 && pm.response.json().data && pm.response.json().data.order_id) {",
+                  "  pm.collectionVariables.set('orderId', pm.response.json().data.order_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{customerToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"address_id\": {{addressId}},\n  \"payment_method\": \"COD\",\n  \"note\": \"Don hang kiem thu FEFO\"\n}"
+            },
+            "url": "{{baseUrl}}/customer/checkout/orders"
+          }
+        },
+        {
+          "name": "GET chi tiet don hang va allocations - dung salesToken",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{salesToken}}" }
+            ],
+            "url": "{{baseUrl}}/sales/orders/{{orderId}}"
+          }
+        },
+        {
+          "name": "POST dat don vuot ton qua FEFO test endpoint - expected 422",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{salesToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": {{productId}},\n  \"quantity\": 999999\n}"
+            },
+            "url": "{{baseUrl}}/test/fefo/allocate"
+          },
+          "description": "Local/testing only. Calls FefoStockService directly with a quantity greater than available stock; its ValidationException should be rendered by the global handler as the standard JSON 422 envelope. Never available in production."
+        },
+        {
+          "name": "POST cap phat FEFO qua 2 lo - local/testing only",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{salesToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product_id\": {{productId}},\n  \"quantity\": 10\n}"
+            },
+            "url": "{{baseUrl}}/test/fefo/allocate"
+          },
+          "description": "To get a deterministic split over two batches, prepare two eligible batches for this product with 3 and 7 units respectively. The response includes both batch IDs and quantities."
+        }
+      ]
+    },
+    {
+      "name": "3. Tao va Tra cuu QR",
+      "item": [
+        {
+          "name": "POST tao QR cho batchId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200 && pm.response.json().data && pm.response.json().data.qr_code) {",
+                  "  pm.collectionVariables.set('qrCode', pm.response.json().data.qr_code);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmToken}}" }
+            ],
+            "url": "{{baseUrl}}/farm/batches/{{batchId}}/qr"
+          }
+        },
+        {
+          "name": "GET mau in QR",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmToken}}" }
+            ],
+            "url": "{{baseUrl}}/farm/batches/{{batchId}}/qr-print"
+          }
+        },
+        {
+          "name": "GET truy xuat cong khai theo QR code",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/trace/{{qrCode}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Kich ban bat loi JSON",
+      "item": [
+        {
+          "name": "401 API farm khong co token",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/farm/batches"
+          }
+        },
+        {
+          "name": "404 batch khong ton tai",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmToken}}" }
+            ],
+            "url": "{{baseUrl}}/farm/batches/999999"
+          }
+        },
+        {
+          "name": "422 status khong hop le",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Khong_hop_le\"\n}"
+            },
+            "url": "{{baseUrl}}/farm/batches/{{batchId}}/status"
+          }
+        },
+        {
+          "name": "409 chan huy batch con ton kho",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmToken}}" }
+            ],
+            "url": "{{baseUrl}}/farm/batches/{{batchId}}"
+          }
+        },
+        {
+          "name": "500 loi server gia lap - local testing only",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Accept", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/test/error-500"
+          },
+          "description": "Only available when APP_ENV is local or testing. Expects the global JSON error envelope."
+        }
+      ]
+    }
+  ]
+}

@@ -8,4 +8,7 @@ export const authApi = {
   me: () => axiosClient.get("/user"),
   requestPasswordReset: (data) => axiosClient.post("/forgot-password", data),
   resetPassword: (data) => axiosClient.post("/reset-password", data),
+  setupMfa: (data) => axiosClient.post("/mfa/setup", data),
+  enableMfa: (data) => axiosClient.post("/mfa/enable", data),
+  verifyMfa: (data) => axiosClient.post("/mfa/verify", data),
 };

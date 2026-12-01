@@ -9,7 +9,7 @@ use App\Http\Controllers\Api\Sales\RecurringStockAlertController;
 use Illuminate\Support\Facades\Route;
 
 // Các API nghiệp vụ bán hàng chỉ dành cho tài khoản sales đã xác thực.
-Route::middleware(['auth:sanctum', 'role:sales'])->prefix('sales')->group(function () {
+Route::middleware(['auth:sanctum', 'role:sales', 'throttle:60,1'])->prefix('sales')->group(function () {
     // Danh sách/chi tiết đơn hàng và xác nhận đơn hoặc thu tiền COD.
     Route::get('/orders', [OrderProcessController::class, 'index']);
     Route::get('/recurring-stock-alerts', [RecurringStockAlertController::class, 'index']);

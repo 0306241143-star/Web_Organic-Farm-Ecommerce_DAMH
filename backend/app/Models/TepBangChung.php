@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\FallbackEncrypted;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -14,6 +15,13 @@ class TepBangChung extends Model
 
     // Cho phép ghi hàng loạt dữ liệu tệp bằng chứng.
     protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'Duong_dan' => FallbackEncrypted::class,
+        ];
+    }
 
     public function khieuNai(): BelongsTo
     {

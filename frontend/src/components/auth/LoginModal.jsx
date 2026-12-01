@@ -31,6 +31,12 @@ export default function LoginModal({ isOpen, onClose, redirectTo = null }) {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+  const [mfa, setMfa] = useState({
+    challenge: "",
+    setupRequired: false,
+    code: "",
+    qrCode: "",
+  });
 
   // Đóng modal khi nhấn phím Escape & khóa cuộn trang nền
   useEffect(() => {
@@ -55,6 +61,7 @@ export default function LoginModal({ isOpen, onClose, redirectTo = null }) {
   useEffect(() => {
     if (isOpen) {
       setErrorMessage("");
+      setMfa({ challenge: "", setupRequired: false, code: "", qrCode: "" });
     }
   }, [isOpen]);
 
@@ -72,6 +79,53 @@ export default function LoginModal({ isOpen, onClose, redirectTo = null }) {
     e.preventDefault();
     if (submitting) return;
 
+    if (mfa.challenge) {
+      setErrorMessage("");
+      setSubmitting(true);
+      try {
+        if (mfa.setupRequired) {
+          await authApi.enableMfa({
+            challenge: mfa.challenge,
+            code: mfa.code,
+          });
+          setMfa({ challenge: "", setupRequired: false, code: "", qrCode: "" });
+          setErrorMessage("");
+          showGlobalToast(
+            "Đã bật xác thực hai bước. Vui lòng đăng nhập lại.",
+            "success"
+          );
+          return;
+        }
+
+        const response = await authApi.verifyMfa({
+          challenge: mfa.challenge,
+          code: mfa.code,
+        });
+        const payload = response.data?.data ?? response.data ?? {};
+        const token = payload.token || payload.access_token;
+        const userData = payload.user;
+        if (token) {
+          localStorage.setItem("token", token);
+          localStorage.setItem("access_token", token);
+        }
+        if (typeof login === "function" && userData) login(userData, token);
+        onClose();
+        const staffPath = getRoleRedirectPath(userData);
+        if (staffPath) navigate(staffPath, { replace: true });
+        return;
+      } catch (err) {
+        setErrorMessage(
+          err?.fieldErrors?.code?.[0] ||
+          err?.fieldErrors?.challenge?.[0] ||
+          err?.message ||
+          "Mã xác thực MFA không hợp lệ."
+        );
+        return;
+      } finally {
+        setSubmitting(false);
+      }
+    }
+
     setErrorMessage("");
     if (!form.email.trim() || !form.password) {
       setErrorMessage("Vui lòng nhập đầy đủ email/số điện thoại và mật khẩu.");
@@ -87,6 +141,29 @@ export default function LoginModal({ isOpen, onClose, redirectTo = null }) {
       });
 
       const payload = response.data?.data ?? response.data ?? {};
+      if (payload.mfa_required) {
+        let qrCode = "";
+        if (payload.mfa_setup_required) {
+          const setup = await authApi.setupMfa({ challenge: payload.challenge });
+          const setupPayload = setup.data?.data ?? setup.data ?? {};
+          qrCode = setupPayload.qr_code || "";
+          setMfa({
+            challenge: setupPayload.challenge || "",
+            setupRequired: true,
+            code: "",
+            qrCode,
+          });
+        } else {
+          setMfa({
+            challenge: payload.challenge,
+            setupRequired: false,
+            code: "",
+            qrCode: "",
+          });
+        }
+        setSubmitting(false);
+        return;
+      }
       const token = payload.token || payload.access_token;
       const userData = payload.user;
 
@@ -181,7 +258,40 @@ export default function LoginModal({ isOpen, onClose, redirectTo = null }) {
             </div>
           )}
 
-          <div>
+          {mfa.challenge && (
+            <div className="space-y-3">
+              {mfa.qrCode && (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-center">
+                  <p className="font-bold text-emerald-900 mb-2">
+                    Quét mã bằng Google Authenticator hoặc ứng dụng TOTP
+                  </p>
+                  <img
+                    src={mfa.qrCode}
+                    alt="Mã QR thiết lập xác thực hai bước"
+                    className="mx-auto size-44 rounded-lg bg-white"
+                  />
+                </div>
+              )}
+              <label htmlFor="modal-mfa-code" className="block font-bold text-[#191c1b] mb-1.5">
+                Mã xác thực 6 số *
+              </label>
+              <input
+                id="modal-mfa-code"
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                required
+                autoFocus
+                value={mfa.code}
+                onChange={(e) => setMfa({ ...mfa, code: e.target.value.replace(/\D/g, "").slice(0, 6) })}
+                placeholder="000000"
+                className="w-full px-3.5 py-3 rounded-xl border border-slate-300 text-center text-lg font-black tracking-[0.35em] focus:outline-none focus:border-[#00450d] focus:ring-1 focus:ring-[#00450d]"
+              />
+            </div>
+          )}
+
+          {!mfa.challenge && <div>
             <label
               htmlFor="modal-login-email"
               className="block font-bold text-[#191c1b] mb-1.5"
@@ -201,49 +311,51 @@ export default function LoginModal({ isOpen, onClose, redirectTo = null }) {
                 className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-xs text-[#191c1b] focus:outline-none focus:border-[#00450d] focus:ring-1 focus:ring-[#00450d]"
               />
             </div>
-          </div>
+          </div>}
 
-          <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label
-                htmlFor="modal-login-password"
-                className="font-bold text-[#191c1b]"
-              >
-                Mật khẩu *
-              </label>
-              <button
-                type="button"
-                onClick={() => openForgotPasswordModal()}
-                className="text-[11px] font-semibold text-[#00450d] hover:underline cursor-pointer"
-              >
-                Quên mật khẩu?
-              </button>
+          {!mfa.challenge && (
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label
+                  htmlFor="modal-login-password"
+                  className="font-bold text-[#191c1b]"
+                >
+                  Mật khẩu *
+                </label>
+                <button
+                  type="button"
+                  onClick={() => openForgotPasswordModal()}
+                  className="text-[11px] font-semibold text-[#00450d] hover:underline cursor-pointer"
+                >
+                  Quên mật khẩu?
+                </button>
+              </div>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  id="modal-login-password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  placeholder="Nhập mật khẩu"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 text-xs text-[#191c1b] focus:outline-none focus:border-[#00450d] focus:ring-1 focus:ring-[#00450d]"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
             </div>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                id="modal-login-password"
-                type={showPassword ? "text" : "password"}
-                required
-                value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
-                placeholder="Nhập mật khẩu"
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 text-xs text-[#191c1b] focus:outline-none focus:border-[#00450d] focus:ring-1 focus:ring-[#00450d]"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
-              >
-                {showPassword ? (
-                  <EyeOff className="w-4 h-4" />
-                ) : (
-                  <Eye className="w-4 h-4" />
-                )}
-              </button>
-            </div>
-          </div>
+          )}
 
           <button
             type="submit"
@@ -251,7 +363,15 @@ export default function LoginModal({ isOpen, onClose, redirectTo = null }) {
             className="w-full py-3 rounded-xl bg-[#00450d] text-white font-bold text-xs hover:bg-[#006e1c] transition-colors shadow-sm flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
           >
             <LogIn className="w-4 h-4" />
-            <span>{submitting ? "Đang xác thực..." : "Đăng nhập ngay"}</span>
+            <span>
+              {submitting
+                ? "Đang xác thực..."
+                : mfa.challenge
+                  ? mfa.setupRequired
+                    ? "Kích hoạt MFA"
+                    : "Xác thực MFA"
+                  : "Đăng nhập ngay"}
+            </span>
           </button>
 
           <div className="pt-3 border-t border-slate-100 text-center text-[#5a6357]">

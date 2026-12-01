@@ -31,16 +31,16 @@ class CheckRole
 
             return $this->errorResponse(
                 message: 'Tài khoản của bạn đã bị tạm khóa. Vui lòng liên hệ quản trị viên.',
-                status: 403,
-                errorCode: self::ERR_FORBIDDEN
+                status: 401,
+                errorCode: self::ERR_UNAUTHENTICATED
             );
         }
 
         // Chuẩn hóa vai trò cấu hình để so sánh không phân biệt chữ hoa và khoảng trắng.
         $allowedRoles = array_map(fn ($r) => strtolower(trim($r)), $roles);
 
-        // Chỉ kiểm tra khi có danh sách vai trò; sai vai trò nhận phản hồi 403.
-        if (!empty($allowedRoles) && !$user->hasRole($allowedRoles)) {
+        // Không có vai trò được khai báo: deny-by-default.
+        if (empty($allowedRoles) || !$user->hasRole($allowedRoles)) {
             return $this->errorResponse(
                 message: 'Vai trò hiện tại không có quyền truy cập chức năng này.',
                 status: 403,

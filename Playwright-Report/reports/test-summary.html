@@ -1,0 +1,184 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><title>XanhFarm Playwright test summary</title><style>body{font:14px system-ui;margin:2rem;color:#173b25}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd8ce;padding:.45rem;text-align:left}th{background:#e8f4e9}.fail{color:#a00}</style><h1>B?o c?o Playwright XanhFarm</h1><p>Chromium; viewport 1366?768; DPR 1; full-page; ch? 60 gi?y cho t?ng ?nh.</p><p>?nh PASS 26/29; route b?o v? chuy?n h??ng ??ng 19/19; API JSON l?i 0; console errors 20; ??i chi?u DB PASS.</p><p>Rate limit local ???c n?ng t?m l?n 100/ph?t ?? ??ng nh?p test v? ?? kh?i ph?c 5/ph?t.</p><table><thead><tr><th>Khu v?c</th><th>M?n h?nh</th><th>Route</th><th>K?t qu?</th><th>HTTP</th><th>Viewport</th><th>Console</th><th>API</th><th>?nh l?i</th></tr></thead><tbody><tr><td>public</td><td>home</td><td>/</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>public</td><td>product-list</td><td>/products</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>public</td><td>product-search</td><td>/products?search=Khoai</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>public</td><td>product-filter-in-stock</td><td>/products?in_stock=1&sort=price_asc</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>public</td><td>product-detail-demo</td><td>/products/12</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>public</td><td>brand-story</td><td>/brand</td><td>FAIL</td><td>200</td><td>1366x768</td><td>3</td><td>0</td><td>3</td></tr>
+<tr><td>public</td><td>qr-scanner</td><td>/trace</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>public</td><td>qr-trace-result</td><td>/trace/QR-LH20261114-B06</td><td>FAIL</td><td>200</td><td>1366x768</td><td>1</td><td>0</td><td>1</td></tr>
+<tr><td>public</td><td>login</td><td>/login</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>public</td><td>register</td><td>/register</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>public</td><td>forgot-password</td><td>/forgot-password</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>customer</td><td>subscriptions</td><td>/subscriptions</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>customer</td><td>cart</td><td>/cart</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>customer</td><td>checkout</td><td>/checkout</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>customer</td><td>orders-history</td><td>/orders</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>customer</td><td>rewards</td><td>/rewards</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>customer</td><td>profile</td><td>/profile</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>farm</td><td>seasons</td><td>/farm/seasons</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>farm</td><td>batches</td><td>/farm/batches</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>farm</td><td>certificates</td><td>/farm/certificates</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>farm</td><td>disposals</td><td>/farm/disposals</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>sales</td><td>orders</td><td>/sales/orders</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>sales</td><td>inventory-fefo</td><td>/sales/inventory</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>sales</td><td>flash-sales</td><td>/sales/flash-sales</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>sales</td><td>claims</td><td>/sales/claims</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>admin</td><td>dashboard</td><td>/admin</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>admin</td><td>catalog</td><td>/admin/catalog</td><td>FAIL</td><td>200</td><td>1366x768</td><td>16</td><td>0</td><td>0</td></tr>
+<tr><td>admin</td><td>users</td><td>/admin/users</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>admin</td><td>settings</td><td>/admin/settings</td><td>PASS</td><td>200</td><td>1366x768</td><td>0</td><td>0</td><td>0</td></tr></tbody></table><h2>K?t qu? m?n h?nh c? quy?n</h2><pre>[
+  {
+    "area": "customer",
+    "result": "PASS",
+    "reason": "Authenticated routes were opened with a temporary local test account; account and token were removed after screenshots.",
+    "screenshots": 6,
+    "authorization": "Temporary local account; customer login or staff MFA login verified through API."
+  },
+  {
+    "area": "farm",
+    "result": "PASS",
+    "reason": "Authenticated routes were opened with a temporary local test account; account and token were removed after screenshots.",
+    "screenshots": 4,
+    "authorization": "Temporary local account; customer login or staff MFA login verified through API."
+  },
+  {
+    "area": "sales",
+    "result": "PASS",
+    "reason": "Authenticated routes were opened with a temporary local test account; account and token were removed after screenshots.",
+    "screenshots": 4,
+    "authorization": "Temporary local account; customer login or staff MFA login verified through API."
+  },
+  {
+    "area": "admin",
+    "result": "FAIL",
+    "reason": "Authenticated routes were opened with a temporary local test account; account and token were removed after screenshots.",
+    "screenshots": 4,
+    "authorization": "Temporary local account; customer login or staff MFA login verified through API."
+  }
+]</pre><h2>API / Database</h2><pre>{
+  "api_validation": [
+    {
+      "label": "API ping",
+      "status": 200,
+      "success": true,
+      "result": "PASS",
+      "message": "Kết nối Laravel API thành công."
+    },
+    {
+      "label": "Public products",
+      "status": 200,
+      "success": true,
+      "result": "PASS",
+      "message": "Lấy danh sách sản phẩm nông sản thành công."
+    },
+    {
+      "label": "Public categories",
+      "status": 200,
+      "success": true,
+      "result": "PASS",
+      "message": "Lấy danh sách danh mục nông sản thành công."
+    },
+    {
+      "label": "Public brand story",
+      "status": 200,
+      "success": true,
+      "result": "PASS",
+      "message": "Lấy thông tin nông trại và thương hiệu thành công."
+    },
+    {
+      "label": "Product detail API",
+      "status": 200,
+      "success": true,
+      "result": "PASS",
+      "message": "Lấy chi tiết sản phẩm nông sản thành công."
+    },
+    {
+      "label": "Trace API using live product QR",
+      "status": 200,
+      "success": true,
+      "result": "PASS",
+      "message": "Lấy thông tin truy xuất nguồn gốc thành công."
+    },
+    {
+      "label": "API active product total vs database",
+      "expected": 16,
+      "actual": 16,
+      "result": "PASS"
+    },
+    {
+      "label": "Sample product name/status vs database",
+      "result": "PASS"
+    },
+    {
+      "label": "Authorized login customer",
+      "status": 200,
+      "result": "PASS"
+    },
+    {
+      "label": "Authorized login farm with MFA",
+      "status": 200,
+      "result": "PASS"
+    },
+    {
+      "label": "Authorized login sales with MFA",
+      "status": 200,
+      "result": "PASS"
+    },
+    {
+      "label": "Authorized login admin with MFA",
+      "status": 200,
+      "result": "PASS"
+    }
+  ],
+  "database_validation": {
+    "result": "PASS",
+    "api_active_total": 16,
+    "database_active_total": 16,
+    "sample_product": {
+      "id": 12,
+      "api_name": "Khoai lang mật Đà Lạt",
+      "database_name": "Khoai lang mật Đà Lạt",
+      "api_status": "Dang_ban",
+      "database_status": "Dang_ban",
+      "name_match": true,
+      "status_match": true
+    },
+    "table_counts": {
+      "san_pham": 16,
+      "lo_hang": 14,
+      "don_hang": 4,
+      "thanh_toan": 5,
+      "diem_tich_luy": 4,
+      "nguoi_dung": 6
+    },
+    "temporary_users_created": 11,
+    "temporary_users_removed": 11
+  }
+}</pre><h2>Defect</h2><pre>[
+  {
+    "severity": "MEDIUM",
+    "area": "public",
+    "screen": "brand-story",
+    "issue": "Three farm image URLs return HTTP 404. The Laravel response also sets Cross-Origin-Resource-Policy: same-origin, so Chromium reports ERR_BLOCKED_BY_RESPONSE.NotSameOrigin.",
+    "assets": [
+      "http://127.0.0.1:8000/uploads/farms/cuchi_nhamang_01.jpg",
+      "http://127.0.0.1:8000/uploads/farms/cuchi_soche_02.jpg",
+      "http://127.0.0.1:8000/uploads/farms/cuchi_vuon_03.jpg"
+    ]
+  },
+  {
+    "severity": "MEDIUM",
+    "area": "public",
+    "screen": "qr-trace-result",
+    "issue": "Product image URL returns HTTP 404. The Laravel response also sets Cross-Origin-Resource-Policy: same-origin, so Chromium reports ERR_BLOCKED_BY_RESPONSE.NotSameOrigin.",
+    "assets": [
+      "http://127.0.0.1:8000/uploads/products/khoai_lang_mat.jpg"
+    ]
+  },
+  {
+    "severity": "MEDIUM",
+    "area": "admin",
+    "screen": "catalog",
+    "issue": "The screen renders and its API requests return successfully, but Chromium records 16 resource console errors (ERR_BLOCKED_BY_RESPONSE.NotSameOrigin); route marked FAIL."
+  }
+]</pre><p>L?u ?: DB ch? ???c ??i chi?u s? s?n ph?m ?ang b?n v? t?n/tr?ng th?i m?t s?n ph?m m?u; c?c b?ng ??n h?ng, thanh to?n, ?i?m, kh?ch h?ng ch? ??m b?n ghi, ch?a so s?nh t?ng tr??ng qua API.</p></html>

@@ -14,7 +14,9 @@ use App\Traits\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Spatie\Activitylog\Facades\Activity;
 use Illuminate\Validation\Rule;
 
 class UserRoleController extends Controller
@@ -216,7 +218,22 @@ class UserRoleController extends Controller
         // Nếu bị khóa hoặc đổi vai trò, thu hồi toàn bộ Sanctum token cũ để buộc đăng nhập lại với quyền mới
         if ($nextStatus === 'Khoa' || $roleChanged || !empty($validated['Mat_khau'])) {
             $user->tokens()->delete();
+            DB::table('personal_access_tokens')
+                ->where('tokenable_type', NguoiDung::class)
+                ->where('tokenable_id', $user->Ma_nguoi_dung)
+                ->delete();
         }
+
+        activity()
+            ->causedBy($currentAdmin)
+            ->performedOn($user)
+            ->event('user_updated')
+            ->withProperties([
+                'role_id' => (int) $validated['Ma_vai_tro'],
+                'status' => $nextStatus,
+                'password_changed' => ! empty($validated['Mat_khau']),
+            ])
+            ->log('Quản trị viên cập nhật tài khoản');
 
         $user->load('vaiTro.quyens');
 
@@ -258,7 +275,18 @@ class UserRoleController extends Controller
 
         if ($validated['status'] === 'Khoa') {
             $user->tokens()->delete();
+            DB::table('personal_access_tokens')
+                ->where('tokenable_type', NguoiDung::class)
+                ->where('tokenable_id', $user->Ma_nguoi_dung)
+                ->delete();
         }
+
+        activity()
+            ->causedBy($currentAdmin)
+            ->performedOn($user)
+            ->event('user_status_updated')
+            ->withProperties(['status' => $validated['status']])
+            ->log('Quản trị viên thay đổi trạng thái tài khoản');
 
         $user->load('vaiTro.quyens');
 

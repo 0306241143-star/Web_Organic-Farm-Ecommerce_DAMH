@@ -1,0 +1,992 @@
+{
+  "generated_at": "2026-12-01T02:13:13.147Z",
+  "app": {
+    "frontend": "http://127.0.0.1:5173",
+    "backend": "http://127.0.0.1:8000",
+    "database": "local MySQL (read-only checks)"
+  },
+  "browser": {
+    "name": "Chromium",
+    "viewport": {
+      "width": 1366,
+      "height": 768
+    },
+    "deviceScaleFactor": 1,
+    "screenshot": "fullPage",
+    "delayPerScreenshotMs": 60000
+  },
+  "api_validation": [
+    {
+      "label": "API ping",
+      "status": 200,
+      "success": true,
+      "result": "PASS",
+      "message": "Kết nối Laravel API thành công."
+    },
+    {
+      "label": "Public products",
+      "status": 200,
+      "success": true,
+      "result": "PASS",
+      "message": "Lấy danh sách sản phẩm nông sản thành công."
+    },
+    {
+      "label": "Public categories",
+      "status": 200,
+      "success": true,
+      "result": "PASS",
+      "message": "Lấy danh sách danh mục nông sản thành công."
+    },
+    {
+      "label": "Public brand story",
+      "status": 200,
+      "success": true,
+      "result": "PASS",
+      "message": "Lấy thông tin nông trại và thương hiệu thành công."
+    },
+    {
+      "label": "Product detail API",
+      "status": 200,
+      "success": true,
+      "result": "PASS",
+      "message": "Lấy chi tiết sản phẩm nông sản thành công."
+    },
+    {
+      "label": "Trace API using live product QR",
+      "status": 200,
+      "success": true,
+      "result": "PASS",
+      "message": "Lấy thông tin truy xuất nguồn gốc thành công."
+    },
+    {
+      "label": "API active product total vs database",
+      "expected": 16,
+      "actual": 16,
+      "result": "PASS"
+    },
+    {
+      "label": "Sample product name/status vs database",
+      "result": "PASS"
+    },
+    {
+      "label": "Authorized login customer",
+      "status": 200,
+      "result": "PASS"
+    },
+    {
+      "label": "Authorized login farm with MFA",
+      "status": 200,
+      "result": "PASS"
+    },
+    {
+      "label": "Authorized login sales with MFA",
+      "status": 200,
+      "result": "PASS"
+    },
+    {
+      "label": "Authorized login admin with MFA",
+      "status": 200,
+      "result": "PASS"
+    }
+  ],
+  "database_validation": {
+    "result": "PASS",
+    "api_active_total": 16,
+    "database_active_total": 16,
+    "sample_product": {
+      "id": 12,
+      "api_name": "Khoai lang mật Đà Lạt",
+      "database_name": "Khoai lang mật Đà Lạt",
+      "api_status": "Dang_ban",
+      "database_status": "Dang_ban",
+      "name_match": true,
+      "status_match": true
+    },
+    "table_counts": {
+      "san_pham": 16,
+      "lo_hang": 14,
+      "don_hang": 4,
+      "thanh_toan": 5,
+      "diem_tich_luy": 4,
+      "nguoi_dung": 6
+    },
+    "temporary_users_created": 11,
+    "temporary_users_removed": 11
+  },
+  "screenshots": [
+    {
+      "name": "home",
+      "path": "/",
+      "area": "public",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 5206,
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\public\\home.png",
+      "result": "PASS"
+    },
+    {
+      "name": "product-list",
+      "path": "/products",
+      "area": "public",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/products",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 3920,
+      "expected_text": "product count badge",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\public\\product-list.png",
+      "result": "PASS"
+    },
+    {
+      "name": "product-search",
+      "path": "/products?search=Khoai",
+      "area": "public",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/products?search=Khoai",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 1693,
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\public\\product-search.png",
+      "result": "PASS"
+    },
+    {
+      "name": "product-filter-in-stock",
+      "path": "/products?in_stock=1&sort=price_asc",
+      "area": "public",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/products?in_stock=1&sort=price_asc",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 1853,
+      "expected_text": "filtered product count badge",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\public\\product-filter-in-stock.png",
+      "result": "PASS"
+    },
+    {
+      "name": "product-detail-demo",
+      "path": "/products/12",
+      "area": "public",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/products/12",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 2259,
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\public\\product-detail-demo.png",
+      "result": "PASS"
+    },
+    {
+      "name": "brand-story",
+      "path": "/brand",
+      "area": "public",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/brand",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 6437,
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [
+        "http://127.0.0.1:8000/uploads/farms/cuchi_nhamang_01.jpg",
+        "http://127.0.0.1:8000/uploads/farms/cuchi_soche_02.jpg",
+        "http://127.0.0.1:8000/uploads/farms/cuchi_vuon_03.jpg"
+      ],
+      "console_error_count": 3,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\public\\brand-story.png",
+      "result": "FAIL"
+    },
+    {
+      "name": "qr-scanner",
+      "path": "/trace",
+      "area": "public",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/trace",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 1633,
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\public\\qr-scanner.png",
+      "result": "PASS"
+    },
+    {
+      "name": "qr-trace-result",
+      "path": "/trace/QR-LH20261114-B06",
+      "area": "public",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/trace/QR-LH20261114-B06",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 2147,
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [
+        "http://127.0.0.1:8000/uploads/products/khoai_lang_mat.jpg"
+      ],
+      "console_error_count": 1,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\public\\qr-trace-result.png",
+      "result": "FAIL"
+    },
+    {
+      "name": "login",
+      "path": "/login",
+      "area": "public",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/login",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 5426,
+      "expected_text": "visible password input",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\public\\login.png",
+      "result": "PASS"
+    },
+    {
+      "name": "register",
+      "path": "/register",
+      "area": "public",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/register",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 5463,
+      "expected_text": "visible password input",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\public\\register.png",
+      "result": "PASS"
+    },
+    {
+      "name": "forgot-password",
+      "path": "/forgot-password",
+      "area": "public",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/forgot-password",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 1561,
+      "expected_text": "password recovery content",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\public\\forgot-password.png",
+      "result": "PASS"
+    },
+    {
+      "name": "subscriptions",
+      "path": "/subscriptions",
+      "area": "customer",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/subscriptions",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 1548,
+      "expected_text": "authenticated route renders",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\customer\\subscriptions.png",
+      "result": "PASS"
+    },
+    {
+      "name": "cart",
+      "path": "/cart",
+      "area": "customer",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/cart",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 607,
+      "expected_text": "authenticated route renders",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\customer\\cart.png",
+      "result": "PASS"
+    },
+    {
+      "name": "checkout",
+      "path": "/checkout",
+      "area": "customer",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/checkout",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 367,
+      "expected_text": "authenticated route renders",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\customer\\checkout.png",
+      "result": "PASS"
+    },
+    {
+      "name": "orders-history",
+      "path": "/orders",
+      "area": "customer",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/rewards?tab=orders",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 1141,
+      "expected_text": "authenticated route renders",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\customer\\orders-history.png",
+      "result": "PASS"
+    },
+    {
+      "name": "rewards",
+      "path": "/rewards",
+      "area": "customer",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/rewards",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 1069,
+      "expected_text": "authenticated route renders",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\customer\\rewards.png",
+      "result": "PASS"
+    },
+    {
+      "name": "profile",
+      "path": "/profile",
+      "area": "customer",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/profile",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 1069,
+      "expected_text": "authenticated route renders",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\customer\\profile.png",
+      "result": "PASS"
+    },
+    {
+      "name": "seasons",
+      "path": "/farm/seasons",
+      "area": "farm",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/farm/seasons",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 2260,
+      "expected_text": "authenticated route renders",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\farm\\seasons.png",
+      "result": "PASS"
+    },
+    {
+      "name": "batches",
+      "path": "/farm/batches",
+      "area": "farm",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/farm/batches",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 2098,
+      "expected_text": "authenticated route renders",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\farm\\batches.png",
+      "result": "PASS"
+    },
+    {
+      "name": "certificates",
+      "path": "/farm/certificates",
+      "area": "farm",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/farm/certificates",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 2841,
+      "expected_text": "authenticated route renders",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\farm\\certificates.png",
+      "result": "PASS"
+    },
+    {
+      "name": "disposals",
+      "path": "/farm/disposals",
+      "area": "farm",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/farm/disposals",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 506,
+      "expected_text": "authenticated route renders",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\farm\\disposals.png",
+      "result": "PASS"
+    },
+    {
+      "name": "orders",
+      "path": "/sales/orders",
+      "area": "sales",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/sales/orders",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 1623,
+      "expected_text": "authenticated route renders",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\sales\\orders.png",
+      "result": "PASS"
+    },
+    {
+      "name": "inventory-fefo",
+      "path": "/sales/inventory",
+      "area": "sales",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/sales/inventory",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 1983,
+      "expected_text": "authenticated route renders",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\sales\\inventory-fefo.png",
+      "result": "PASS"
+    },
+    {
+      "name": "flash-sales",
+      "path": "/sales/flash-sales",
+      "area": "sales",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/sales/flash-sales",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 634,
+      "expected_text": "authenticated route renders",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\sales\\flash-sales.png",
+      "result": "PASS"
+    },
+    {
+      "name": "claims",
+      "path": "/sales/claims",
+      "area": "sales",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/sales/claims",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 1169,
+      "expected_text": "authenticated route renders",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\sales\\claims.png",
+      "result": "PASS"
+    },
+    {
+      "name": "dashboard",
+      "path": "/admin",
+      "area": "admin",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/admin",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 963,
+      "expected_text": "authenticated route renders",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\admin\\dashboard.png",
+      "result": "PASS"
+    },
+    {
+      "name": "catalog",
+      "path": "/admin/catalog",
+      "area": "admin",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/admin/catalog",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 1982,
+      "expected_text": "Admin catalog heading and product data loaded",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 16,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\admin\\catalog.png",
+      "result": "FAIL"
+    },
+    {
+      "name": "users",
+      "path": "/admin/users",
+      "area": "admin",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/admin/users",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 1915,
+      "expected_text": "authenticated route renders",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\admin\\users.png",
+      "result": "PASS"
+    },
+    {
+      "name": "settings",
+      "path": "/admin/settings",
+      "area": "admin",
+      "http_status": 200,
+      "final_url": "http://127.0.0.1:5173/admin/settings",
+      "viewport": {
+        "width": 1366,
+        "height": 768,
+        "dpr": 1
+      },
+      "body_characters": 995,
+      "expected_text": "authenticated route renders",
+      "expected_text_found": true,
+      "horizontal_overflow": false,
+      "broken_images": [],
+      "console_error_count": 0,
+      "api_error_count": 0,
+      "navigation_error": null,
+      "screenshot_error": null,
+      "screenshot": "screenshots\\admin\\settings.png",
+      "result": "PASS"
+    }
+  ],
+  "protected_route_checks": [
+    {
+      "area": "customer",
+      "route": "/subscriptions",
+      "final_url": "http://127.0.0.1:5173/login",
+      "result": "PASS",
+      "note": "Unauthenticated access redirects to login"
+    },
+    {
+      "area": "customer",
+      "route": "/cart",
+      "final_url": "http://127.0.0.1:5173/login",
+      "result": "PASS",
+      "note": "Unauthenticated access redirects to login"
+    },
+    {
+      "area": "customer",
+      "route": "/checkout",
+      "final_url": "http://127.0.0.1:5173/login",
+      "result": "PASS",
+      "note": "Unauthenticated access redirects to login"
+    },
+    {
+      "area": "customer",
+      "route": "/orders",
+      "final_url": "http://127.0.0.1:5173/login",
+      "result": "PASS",
+      "note": "Unauthenticated access redirects to login"
+    },
+    {
+      "area": "customer",
+      "route": "/rewards",
+      "final_url": "http://127.0.0.1:5173/login",
+      "result": "PASS",
+      "note": "Unauthenticated access redirects to login"
+    },
+    {
+      "area": "customer",
+      "route": "/profile",
+      "final_url": "http://127.0.0.1:5173/login",
+      "result": "PASS",
+      "note": "Unauthenticated access redirects to login"
+    },
+    {
+      "area": "farm",
+      "route": "/farm/seasons",
+      "final_url": "http://127.0.0.1:5173/login",
+      "result": "PASS",
+      "note": "Unauthenticated access redirects to login"
+    },
+    {
+      "area": "farm",
+      "route": "/farm/batches",
+      "final_url": "http://127.0.0.1:5173/login",
+      "result": "PASS",
+      "note": "Unauthenticated access redirects to login"
+    },
+    {
+      "area": "farm",
+      "route": "/farm/certificates",
+      "final_url": "http://127.0.0.1:5173/login",
+      "result": "PASS",
+      "note": "Unauthenticated access redirects to login"
+    },
+    {
+      "area": "farm",
+      "route": "/farm/disposals",
+      "final_url": "http://127.0.0.1:5173/login",
+      "result": "PASS",
+      "note": "Unauthenticated access redirects to login"
+    },
+    {
+      "area": "sales",
+      "route": "/sales/orders",
+      "final_url": "http://127.0.0.1:5173/login",
+      "result": "PASS",
+      "note": "Unauthenticated access redirects to login"
+    },
+    {
+      "area": "sales",
+      "route": "/sales/inventory",
+      "final_url": "http://127.0.0.1:5173/login",
+      "result": "PASS",
+      "note": "Unauthenticated access redirects to login"
+    },
+    {
+      "area": "sales",
+      "route": "/sales/flash-sales",
+      "final_url": "http://127.0.0.1:5173/login",
+      "result": "PASS",
+      "note": "Unauthenticated access redirects to login"
+    },
+    {
+      "area": "sales",
+      "route": "/sales/claims",
+      "final_url": "http://127.0.0.1:5173/login",
+      "result": "PASS",
+      "note": "Unauthenticated access redirects to login"
+    },
+    {
+      "area": "admin",
+      "route": "/admin",
+      "final_url": "http://127.0.0.1:5173/login",
+      "result": "PASS",
+      "note": "Unauthenticated access redirects to login"
+    },
+    {
+      "area": "admin",
+      "route": "/admin/dashboard",
+      "final_url": "http://127.0.0.1:5173/login",
+      "result": "PASS",
+      "note": "Unauthenticated access redirects to login"
+    },
+    {
+      "area": "admin",
+      "route": "/admin/catalog",
+      "final_url": "http://127.0.0.1:5173/login",
+      "result": "PASS",
+      "note": "Unauthenticated access redirects to login"
+    },
+    {
+      "area": "admin",
+      "route": "/admin/users",
+      "final_url": "http://127.0.0.1:5173/login",
+      "result": "PASS",
+      "note": "Unauthenticated access redirects to login"
+    },
+    {
+      "area": "admin",
+      "route": "/admin/settings",
+      "final_url": "http://127.0.0.1:5173/login",
+      "result": "PASS",
+      "note": "Unauthenticated access redirects to login"
+    }
+  ],
+  "role_screens": [
+    {
+      "area": "customer",
+      "result": "PASS",
+      "reason": "Authenticated routes were opened with a temporary local test account; account and token were removed after screenshots.",
+      "screenshots": 6,
+      "authorization": "Temporary local account; customer login or staff MFA login verified through API."
+    },
+    {
+      "area": "farm",
+      "result": "PASS",
+      "reason": "Authenticated routes were opened with a temporary local test account; account and token were removed after screenshots.",
+      "screenshots": 4,
+      "authorization": "Temporary local account; customer login or staff MFA login verified through API."
+    },
+    {
+      "area": "sales",
+      "result": "PASS",
+      "reason": "Authenticated routes were opened with a temporary local test account; account and token were removed after screenshots.",
+      "screenshots": 4,
+      "authorization": "Temporary local account; customer login or staff MFA login verified through API."
+    },
+    {
+      "area": "admin",
+      "result": "FAIL",
+      "reason": "Authenticated routes were opened with a temporary local test account; account and token were removed after screenshots.",
+      "screenshots": 4,
+      "authorization": "Temporary local account; customer login or staff MFA login verified through API."
+    }
+  ],
+  "counts": {
+    "screenshots": 29,
+    "screenshot_pass": 26,
+    "screenshot_fail": 3,
+    "guarded_routes": 19,
+    "guarded_route_pass": 19,
+    "console_errors": 20,
+    "api_errors": 0
+  },
+  "defects": [
+    {
+      "severity": "MEDIUM",
+      "area": "public",
+      "screen": "brand-story",
+      "issue": "Three farm image URLs return HTTP 404. The Laravel response also sets Cross-Origin-Resource-Policy: same-origin, so Chromium reports ERR_BLOCKED_BY_RESPONSE.NotSameOrigin.",
+      "assets": [
+        "http://127.0.0.1:8000/uploads/farms/cuchi_nhamang_01.jpg",
+        "http://127.0.0.1:8000/uploads/farms/cuchi_soche_02.jpg",
+        "http://127.0.0.1:8000/uploads/farms/cuchi_vuon_03.jpg"
+      ]
+    },
+    {
+      "severity": "MEDIUM",
+      "area": "public",
+      "screen": "qr-trace-result",
+      "issue": "Product image URL returns HTTP 404. The Laravel response also sets Cross-Origin-Resource-Policy: same-origin, so Chromium reports ERR_BLOCKED_BY_RESPONSE.NotSameOrigin.",
+      "assets": [
+        "http://127.0.0.1:8000/uploads/products/khoai_lang_mat.jpg"
+      ]
+    },
+    {
+      "severity": "MEDIUM",
+      "area": "admin",
+      "screen": "catalog",
+      "issue": "The screen renders and its API requests return successfully, but Chromium records 16 resource console errors (ERR_BLOCKED_BY_RESPONSE.NotSameOrigin); route marked FAIL."
+    }
+  ],
+  "rate_limit_test_override": {
+    "local_test_setting": 100,
+    "restored_setting": 5,
+    "restored": true
+  }
+}
