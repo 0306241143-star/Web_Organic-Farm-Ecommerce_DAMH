@@ -484,6 +484,7 @@ Các kiểm soát thanh toán có thể đối chiếu tại [ApiPayWebhookContr
 - [Tài liệu bảo mật và hướng dẫn báo cáo lỗ hổng](SECURITY.md)
 - [Ảnh giao diện XanhFarm (PDF)](Playwright-Report/reports/XanhFarm-Screenshots.pdf) — gồm ảnh Playwright theo khu vực.
 - [Báo cáo kiểm thử giao diện](Playwright-Report/reports/test-summary.html)
+- [Video demo tham khảo trên Google Drive](https://drive.google.com/file/d/1R_0Nk5XTYPwm-jr8IDpHP9-vKx2guv8A/view?usp=drive_link)
 - [Video demo tích hợp Frontend và Backend](Tuan_06_CV_T02_B6_01_Le_Minh_Quan_Minh_Chung_FE_BE_Demo/03-video-demo/Tuan_06_CV_T02_B5_03_Le_Minh_Quan_Demo_Tich_Hop_FE.mp4)
 
 ## Thành viên thực hiện
